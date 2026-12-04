@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vakantiehuis Hirondelle — Static Site & SEO · Shan Oomes</title>
+  <meta name="description" content="Design and build of vakantiehuishirondelle.nl — a static holiday rental site in Dutch with VacationRental and FAQ schema, GDPR-aware analytics, and a lean custom stack." />
+  <meta name="author" content="Shan Oomes" />
+  <link rel="canonical" href="https://shanoomes.nl/hirondelle.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="article" />
+  <meta property="og:url"         content="https://shanoomes.nl/hirondelle.html" />
+  <meta property="og:title"       content="Vakantiehuis Hirondelle — Static Site & SEO · Shan Oomes" />
+  <meta property="og:description" content="Fast, SEO-first static site for a holiday rental in Picardie: custom stack, rich schema markup, GDPR-aware analytics." />
+  <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Vakantiehuis Hirondelle — Static Site & SEO · Shan Oomes" />
+  <meta name="twitter:description" content="Fast, SEO-first static site for a holiday rental in Picardie." />
+  <meta name="twitter:image"       content="https://shanoomes.nl/assets/og-image.png" />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "headline": "Vakantiehuis Hirondelle — Static Site & SEO",
+    "description": "Design and build of vakantiehuishirondelle.nl, a fast, SEO-first static holiday rental site in Dutch.",
+    "author": { "@type": "Person", "name": "Shan Oomes", "url": "https://shanoomes.nl/" },
+    "url": "https://shanoomes.nl/hirondelle.html",
+    "about": {
+      "@type": "WebSite",
+      "name": "Vakantiehuis Hirondelle",
+      "url": "https://vakantiehuishirondelle.nl/"
+    }
+  }
+  </script>
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="design-tokens.css" />
+  <link rel="stylesheet" href="main.css" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5ZX4SS5R6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V5ZX4SS5R6');
+  </script>
+</head>
+<body>
+
+  <div class="announcement-bar">
+    <span>Open to opportunities</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo">Shan Oomes</a>
+      <nav class="navbar__links" aria-label="Primary navigation">
+        <a href="index.html#work"    class="navbar__link">Work</a>
+        <a href="index.html#about"   class="navbar__link">About</a>
+        <a href="index.html#skills"  class="navbar__link">Skills</a>
+        <a href="index.html#writing" class="navbar__link">Writing</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+      <button
+        class="theme-toggle"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+        type="button"
+      >
+        <span class="theme-toggle__track">
+          <span class="theme-toggle__circle theme-toggle__circle--a">
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__circle theme-toggle__circle--b">
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <button
+        class="navbar__hamburger"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        type="button"
+      >
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navbar__mobile-menu" id="mobile-menu" aria-hidden="true">
+    <nav>
+      <a href="index.html#work"    class="navbar__mobile-link">Work</a>
+      <a href="index.html#about"   class="navbar__mobile-link">About</a>
+      <a href="index.html#skills"  class="navbar__mobile-link">Skills</a>
+      <a href="index.html#writing" class="navbar__mobile-link">Writing</a>
+      <a href="index.html#contact" class="navbar__mobile-link">Contact</a>
+    </nav>
+  </div>
+
+  <section class="project-header section">
+    <div class="container">
+      <p class="caption" style="margin-bottom: var(--space-3);">
+        <a href="index.html#work" class="back-link">← Work</a>
+      </p>
+      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">Vakantiehuis Hirondelle · 2026</p>
+      <h1 style="margin-bottom: var(--space-4);">A static site for a Picardie holiday rental</h1>
+      <p style="max-width: var(--max-width-text); margin-bottom: var(--space-6);">
+        Design and build of
+        <a href="https://vakantiehuishirondelle.nl/" rel="noopener">vakantiehuishirondelle.nl</a>,
+        a Dutch-language marketing site for a family-run 4-person holiday home in
+        Bouillancourt-Moyenneville, France. A lean custom stack, rich structured data,
+        and a mobile-first booking section — no CMS, no third-party booking funnel.
+      </p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Static site</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Technical SEO</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Schema.org</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Tailwind CSS</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">GDPR</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section section--secondary">
+    <div class="container">
+      <img src="assets/hirondelle-preview.jpg" alt="Vakantiehuis Hirondelle homepage — a stone fermette surrounded by daisies in Picardie" style="width: 100%; max-width: 900px; margin-inline: auto; display: block; border: var(--border);" loading="lazy" />
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section">
+    <div class="container">
+      <div class="project-module">
+
+        <div class="project-module__block fade-up">
+          <h2>Context</h2>
+          <p>
+            Our family owns a small holiday home in rural Picardie that had always been listed
+            through third-party platforms. Those platforms take a double-digit cut of every stay
+            and own the customer relationship. The brief was simple: give us a direct-booking
+            channel we actually own, with the SEO fundamentals in place so it has a chance of
+            showing up in Dutch-language search for the region.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Challenge</h2>
+          <p>
+            A one-property rental site is up against Airbnb, Booking.com and large aggregators
+            with vastly more domain authority. There is no winning that on link volume. The
+            play is being more specific and better structured: tell a search engine exactly
+            what this listing is, and let the aggregators keep fighting each other.
+          </p>
+          <p>
+            The site also has to look trustworthy on first impression. A visitor arriving from a
+            Google result has no brand recognition to lean on, so the design has to feel
+            professional enough to make the next step — contacting us directly — feel safe.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>What I built</h2>
+          <p>
+            A hand-rolled static site — no WordPress, no CMS, no framework runtime. The whole
+            thing ships as pre-rendered HTML with Tailwind-compiled CSS. That gives us:
+          </p>
+          <ol style="padding-left: var(--space-3); line-height: var(--leading-body);">
+            <li style="margin-bottom: var(--space-2);"><strong>A lean custom stack</strong> — static HTML, Tailwind CSS compiled down to the classes actually used, and a single Leaflet map script. No render-blocking JavaScript on the critical path.</li>
+            <li style="margin-bottom: var(--space-2);"><strong>Technical SEO</strong> — unique titles and meta descriptions per page, canonical URLs, a Dutch <code>lang="nl"</code> document, Open Graph for social shares, a clean sitemap, and sensible heading hierarchy.</li>
+            <li style="margin-bottom: var(--space-2);"><strong>Rich structured data</strong> — <code>schema.org/VacationRental</code> markup telling Google exactly what this listing is (capacity, bedrooms, amenities, location, price range), plus a <code>FAQPage</code> block that qualifies the site for FAQ-rich results on the search page.</li>
+            <li style="margin-bottom: var(--space-2);"><strong>Booking section</strong> — a mobile-first booking block with clear pricing, availability and a direct-contact CTA. No funnel through a third party; the visitor's first message lands in our own inbox.</li>
+            <li><strong>GDPR-first analytics</strong> — a consent banner with explicit accept / decline, Google Analytics gated behind consent, and no third-party ad trackers. Analytics is there to inform decisions, not to retarget.</li>
+          </ol>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Key decisions</h2>
+          <p>
+            <strong>Static over WordPress.</strong> Every holiday-rental tutorial points at WordPress
+            + a booking plugin. I went the other way: WordPress adds render-blocking requests, a database
+            round-trip on every page load, and an ongoing attack surface. For a five-page brochure site,
+            none of it earns its weight. The static build is a handful of HTML files on a CDN, served in
+            milliseconds, with nothing to patch.
+          </p>
+          <p>
+            <strong>Schema.org as the main SEO lever.</strong> Content is in Dutch and the competition
+            is stiff, so I leaned hard on structured data. Telling Google in machine-readable JSON-LD
+            that this page describes a vacation rental in a specific commune, with specific amenities
+            and a specific capacity, is a compounding advantage every other listing site has to fight for
+            through sheer link volume.
+          </p>
+          <p>
+            <strong>Privacy by default.</strong> Analytics only fires after consent, no advertising
+            cookies, no cross-site trackers. It's the right default for a European audience, and it
+            keeps the privacy page honest instead of a legal fig leaf.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Where it stands</h2>
+          <p>
+            <a href="https://vakantiehuishirondelle.nl/" rel="noopener">vakantiehuishirondelle.nl</a>
+            is live. The site ships fast, is fully indexed, and gives us a direct channel that doesn't
+            route through an aggregator. Whether and how often it earns FAQ rich results in Google is
+            up to Google — the markup is in place and the pages are structured to be eligible, which
+            is as much as a site can do from its own side.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>What I learned</h2>
+          <p>
+            For a small-brand site, structured data is worth more than another paragraph of copy.
+            We're never going to outwrite Booking.com, but the page can unambiguously tell Google
+            "this is a 4-person vacation rental at these coordinates, with these amenities, at this
+            price" in a format it doesn't have to guess. That's the lever we actually control.
+          </p>
+          <p>
+            Skipping a CMS turned out to be the right call for the lifecycle. The content changes
+            a few times a year; there's nothing to administer between visits and nothing to patch
+            at 2 AM.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__copy caption">© 2026 Shan Oomes</span>
+      <span class="footer__domain caption">shanoomes.nl</span>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
