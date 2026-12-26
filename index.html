@@ -58,12 +58,12 @@
   }
   </script>
 
-  <!-- Anti-FOUC: apply saved theme before first paint -->
+  <!-- Light is the default; dark only when the visitor chose it. Runs before first paint -->
   <script>
     (function () {
       try {
         var t = localStorage.getItem('theme');
-        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (t === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
       } catch (_) {}
@@ -88,7 +88,7 @@
     gtag('config', 'G-V5ZX4SS5R6');
   </script>
 </head>
-<body>
+<body class="home">
 
   <!-- ============================================================
        ANNOUNCEMENT BAR
@@ -183,8 +183,8 @@
   <main id="main">
   <section class="hero" id="hero">
 
-    <!-- Aurora background -->
-    <div class="hero__aurora" aria-hidden="true"></div>
+    <!-- Drawing, fades out behind the text -->
+    <div class="hero__drawing" aria-hidden="true"></div>
 
     <!-- Grid layers -->
     <div class="hero__grid-base"   aria-hidden="true"></div>
@@ -223,7 +223,7 @@
       <div class="work__grid">
 
         <!-- AIDA -->
-        <a href="aida.html" class="project-card fade-up">
+        <a href="aida.html" class="project-card project-card--lead fade-up">
           <div class="project-card__img-wrap">
             <img src="assets/aida-card.svg" width="560" height="420" alt="Drawing of a red question linked to matching passages in six documents among many" class="project-card__img-logo" style="object-fit: cover; padding: 0;" />
           </div>

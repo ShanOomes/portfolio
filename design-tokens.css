@@ -116,8 +116,12 @@
 
   /* Navbar */
   --navbar-height:      56px;
-  --navbar-bg:          var(--color-white);
-  --navbar-border:      1px solid var(--color-near-black);
+  /* Glass: solid enough that menu text stays readable over any content */
+  --navbar-bg:          rgba(255, 255, 255, 0.76);
+  --navbar-bg-solid:    var(--color-white);
+  --navbar-border:      1px solid rgba(0, 0, 0, 0.10);
+  --navbar-shine:       rgba(255, 255, 255, 0.80);
+  --glass:              blur(20px) saturate(180%);
 
   /* Announcement bar */
   --bar-height:         32px;
@@ -129,7 +133,7 @@
   ---------------------------------------------------------- */
 
   --border-width:    1px;
-  --border-color:    var(--color-near-black);
+  --border-color:    #D6D6D6;  /* light hairline; black is for buttons and hover */
   --border:          var(--border-width) solid var(--border-color);
   --border-muted:    var(--border-width) solid #E0E0E0;
 
@@ -198,7 +202,8 @@
 
 [data-theme="dark"] {
   /* Palette overrides */
-  --color-near-black:    #3A3A3A;   /* drives --border, --navbar-border automatically */
+  --color-near-black:    #3A3A3A;
+  --border-color:        #3A3A3A;
 
   /* Semantic overrides */
   --color-bg:            #0F0F0F;
@@ -212,7 +217,10 @@
   --border-muted:        1px solid #1E1E1E;
 
   /* Component-level */
-  --navbar-bg:           #0F0F0F;
+  --navbar-bg:           rgba(15, 15, 15, 0.80);
+  --navbar-bg-solid:     #0F0F0F;
+  --navbar-border:       1px solid rgba(255, 255, 255, 0.10);
+  --navbar-shine:        rgba(255, 255, 255, 0.08);
   --bar-bg:              #161616;
 }
 
