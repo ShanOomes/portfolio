@@ -857,9 +857,9 @@
   .hero__still {
     inset: auto 0 0;
     width: 100%;
-    height: 50%;
-    --hero-zoom: 1.15;
-    background-size: auto 115%;
+    height: 42%;
+    --hero-zoom: 1.32;
+    background-size: auto 132%;
   }
 
   .tour .hero__inner {
