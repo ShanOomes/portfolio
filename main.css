@@ -265,31 +265,58 @@
   overflow: hidden;
 }
 
-/* Drawing of the plant scanner from npec.html, fading out behind the text.
-   Made by hero.py from the scene on that page; one file per theme. */
+/* Objects from the projects on a spiral, fading out behind the text.
+   A still of the scene in objects-3d.js; one file per theme. */
 .hero__drawing {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__still {
   position: absolute;
   inset: 0 0 0 auto;
   width: 74%;
-  z-index: 0;
-  pointer-events: none;
   background: url("assets/hero-light.svg") 50% 50% / cover no-repeat;
   /* fades towards the text on the left and the menu on top */
-  -webkit-mask-image: linear-gradient(to right, transparent 12%, black 58%), linear-gradient(to bottom, transparent 56px, black 190px);
-  mask-image: linear-gradient(to right, transparent 12%, black 58%), linear-gradient(to bottom, transparent 56px, black 190px);
+  -webkit-mask-image: linear-gradient(to right, transparent 24%, black 60%), linear-gradient(to bottom, transparent 56px, black 190px);
+  mask-image: linear-gradient(to right, transparent 24%, black 60%), linear-gradient(to bottom, transparent 56px, black 190px);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
 
-[data-theme="dark"] .hero__drawing {
+[data-theme="dark"] .hero__still {
   background-image: url("assets/hero-dark.svg");
 }
 
+/* The same scene in 3D, drawn by objects-3d.js once the page has loaded.
+   It fills the whole top of the page, so objects can fly off the screen. */
+.hero__canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.is-3d .hero__still { visibility: hidden; }
+.is-3d .hero__canvas { display: block; }
+
+/* Sideways swipes fly through the objects; scrolling and zooming stay with the browser */
+.home .hero { touch-action: pan-y pinch-zoom; }
+
+/* The grid lights up under a mouse, not after a tap */
+@media (hover: none) { .hero__grid-reveal { display: none; } }
+
+/* The flying objects can be picked up */
+.hero.is-over-object { cursor: grab; }
+.hero.is-holding { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
 /* Smaller windows: keep the drawing clear of the text */
 @media (min-width: 769px) and (max-width: 1200px) {
-  .hero__drawing {
-    width: 58%;
-    background-position: 58% 50%;
+  .hero__still {
+    width: 62%;
   }
 }
 
@@ -516,6 +543,50 @@
   gap: var(--space-10) var(--space-6);
   margin-top: var(--space-6);
 }
+
+/* Objects that fly in and stand on pictures and heading lines (objects-3d.js).
+   The layer covers <main>, lets every click through and cuts off what flies outside. */
+main { position: relative; }
+
+.objects {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.objects canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* The part of an object that can be touched. Up and down keeps scrolling the page. */
+.objects__grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  border-radius: 40%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.objects__grip.is-ready { display: block; pointer-events: auto; }
+.objects__grip:active { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .objects { display: none; }
+}
+
+/* A line under the title of an article, for its objects to stand on */
+.post-header .container { padding-bottom: var(--space-8); border-bottom: var(--border); }
 
 /* Project card — block-level anchor */
 .project-card {
@@ -751,13 +822,16 @@
   .hero {
     padding: calc(var(--space-6) + var(--navbar-height)) var(--space-3) var(--space-8);
     align-items: flex-start;
+    /* short screens: room for the drawing below the text, not behind it */
+    min-height: max(calc(100vh - var(--bar-height)), 780px);
   }
 
-  .hero__drawing {
+  .hero__still {
     inset: auto 0 0;
     width: 100%;
-    height: 46%;
-    background-position: 50% 50%;
+    height: 50%;
+    --hero-zoom: 1.3;
+    background-size: auto 130%;
     -webkit-mask-image: linear-gradient(to bottom, transparent, black 40%);
     mask-image: linear-gradient(to bottom, transparent, black 40%);
   }
@@ -2124,6 +2198,7 @@
     --color-accent: #1400FF;
   }
 
+  .objects,
   .announcement-bar,
   .navbar,
   .navbar__mobile-menu,

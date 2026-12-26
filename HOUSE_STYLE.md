@@ -123,3 +123,17 @@ Sticky frosted glass, clear at the top of the home page. Logo left, links absolu
 2. Override only in `[data-theme="dark"]` blocks — never duplicate full rule sets.
 3. Buttons invert: in dark mode, primary becomes white fill / black text.
 4. Test every interactive state (hover, focus) in both modes before shipping.
+
+---
+
+## Movement
+
+Small 3D objects from the projects move on every page, all drawn by `objects-3d.js`.
+
+- **Top of the home page:** objects fly past. One opening flight, then they only move when the visitor scrolls, moves the mouse, swipes or touches one.
+- **Everywhere else:** objects fly in when their shelf scrolls into view, land on a picture or on the line under a heading, and stay there. `SHELVES` says what stands where, one list per page. A new page needs a line there and the script tag.
+- **Play:** they can be tapped, thrown and dragged, bump into each other and hop back to their place. After the last scroll or touch they move a few times by themselves, then rest.
+- **Text comes first:** objects stand on empty lines, never on text or links. Long text gets at most one or two. Up and down on a phone always scrolls the page.
+- **Off** for visitors with reduced motion or data saving, and when printing. The home page then shows a still drawing.
+
+`assets/hero-light.svg` and `hero-dark.svg` are stills of that scene. They have to be made again after every change to the scene, or the picture jumps when the page loads. The script records the first frame of `objects-3d.js`; it is kept with the project files (`hero-3d/stills.js`).
