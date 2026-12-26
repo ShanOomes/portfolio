@@ -38,23 +38,23 @@ Dark mode is applied via `[data-theme="dark"]` on `<html>`. Override semantic to
 
 ## Typography
 
-Three typefaces, each with a specific role:
+Two typefaces, set as tokens in `design-tokens.css` so they can be swapped in one place (plus the Google Fonts link in each page):
 
 | Family | Token | Role |
 |--------|-------|------|
-| Playfair Display | `--font-serif` | H1 headings only |
-| Inter | `--font-sans` | Everything else |
-| IBM Plex Mono | `--font-mono` | Code, technical labels |
+| Hanken Grotesk 500 | `--font-display` | Logo and titles |
+| Hanken Grotesk 400 | `--font-sans` | Running text |
+| Geist Mono | `--font-label`, `--font-mono` | Menu, buttons, small labels, code |
 
-**H1** — Playfair Display, weight 400, tight tracking (`-0.03em`), fluid size `clamp(40px, 6vw, 80px)`
+**H1** — Hanken Grotesk, weight 500, tight tracking (`-0.035em`), fluid size `clamp(40px, 6vw, 80px)`
 
-**H2** — Section labels. Always `12px`, uppercase, `0.12em` letter-spacing, with a bottom border. Never larger.
+**H2** — Section labels. Always `12px`, uppercase, Geist Mono, with a bottom border. Never larger.
 
-**H3** — Fluid `clamp(18px, 2vw, 24px)`, Inter, weight 400.
+**H3** — Fluid `clamp(18px, 2vw, 24px)`, Hanken Grotesk.
 
-**Body** — 16px, Inter, weight 300 (light), line-height 1.65.
+**Body** — 16px, Hanken Grotesk, weight 400, line-height 1.65.
 
-**Captions / buttons / nav** — 11px, uppercase, `0.12em` tracking.
+**Captions / buttons / nav** — 12px, uppercase, Geist Mono.
 
 ---
 
