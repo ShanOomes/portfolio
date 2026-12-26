@@ -1,14 +1,20 @@
 /* ============================================================
-   HERO-3D.JS — the plant drawing on the home page, in real 3D
+   HERO-3D.JS — objects flying past at the top of the home page
    Vanilla JS on a 2D canvas, no dependencies.
 
-   The page first shows assets/hero-*.svg. Once everything else has
-   loaded, this draws the same scene from the same angle on top, and
-   then it can move:
-   - the red plant makes one slow turn under the cameras, then rests
-   - scrolling walks around it; the mouse leans the view a little
-   - on a touch screen, a sideways swipe turns the plant
-   Visitors with reduced motion or data saving keep the SVG.
+   Small drawings of things from the projects (documents, a
+   container, a house, a plant, a television ...) sit on a long
+   spiral in the distance. Travelling along it makes them turn,
+   grow and sweep past the viewer.
+
+   The page first shows assets/hero-*.svg, a still of this scene.
+   Once everything else has loaded the canvas takes over from the
+   same position:
+   - one opening flight that slows down and comes to rest
+   - scrolling flies on, and so does a sideways swipe
+   - the mouse shifts the viewpoint a little
+   Visitors with reduced motion or data saving keep the still.
+   After changing the scene, make new stills (see HOUSE_STYLE.md).
 ============================================================ */
 
 (function () {
@@ -20,432 +26,397 @@
   if (!hero || !holder || calm.matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
 
-  /* plants:start */
-  const RED = [0.2, 46.3, 57.2, 43.7, 45.9, 45.5, 43.7, 50.4, 53.6];
-  const PLANTS = [
-    [-624,495,1,1.96,35.4,30.7,33.0,36.8,37.9,37.6],
-    [-520,495,1,5.52,29.6,28.9,31.0,36.3,28.0,28.2,37.1,35.6],
-    [-416,495,1,1.65,24.2,25.8,27.5,26.4,25.0,29.2,30.3],
-    [-312,495,1,4.97,31.7,35.1,35.8,31.7,32.5,35.5],
-    [0,495,1,1.63,23.6,26.3,24.9,25.6,26.7,24.0],
-    [104,495,1,0.52,46.8,44.2,36.8,40.8,43.0,46.5],
-    [208,495,1,3.92,32.3,35.4,30.8,30.6,37.0,28.4,35.8,35.2],
-    [312,495,1,1.28,49.7,50.7,50.7,44.8,48.2,41.9],
-    [416,495,1,2.09,38.5,43.2,44.7,47.6,43.9,37.8],
-    [-728,330,1,0.26,27.5,27.9,23.7,26.1,28.6,24.6,27.6,24.9],
-    [-624,330,1,2.67,45.2,44.6,35.2,35.6,36.6,45.6,39.3,41.5],
-    [-520,330,1,5.0,31.3,30.9,29.8,28.2,29.1,34.4,26.3,28.6],
-    [-416,330,1,0.98,41.4,42.5,41.9,38.1,39.7,34.1,41.0,38.2],
-    [-312,330,1,2.89,31.5,30.1,28.9,26.3,33.9,25.9],
-    [-208,330,1,5.24,28.8,34.5,28.8,35.6,31.7,37.2,38.2],
-    [-104,330,1,1.86,30.7,36.2,30.2,31.9,34.1,36.3],
-    [0,330,1,5.88,26.1,26.3,24.5,30.4,26.4,30.5],
-    [104,330,1,4.09,28.6,37.1,35.5,30.3,33.8,34.6,36.8,31.9],
-    [208,330,1,3.29,25.3,28.9,30.4,25.4,30.7,30.9,25.8],
-    [312,330,1,2.12,42.5,39.0,35.3,37.7,38.8,43.0,32.4],
-    [416,330,1,2.74,33.0,30.4,30.8,30.3,30.9,33.0,30.2,30.9],
-    [520,330,1,5.83,43.2,36.5,41.0,42.9,38.2,38.9],
-    [-728,165,1,4.47,22.6,23.6,26.3,25.3,24.4,28.4,25.9],
-    [-624,165,1,5.83,31.9,34.5,27.4,28.9,27.9,35.2,27.9],
-    [-520,165,1,5.53,32.0,32.1,24.9,30.4,32.5,25.3,27.3],
-    [-416,165,1,3.12,25.9,28.3,32.8,33.1,32.4,25.8,25.9,29.8],
-    [-312,165,1,0.52,24.7,23.4,23.4,23.6,25.8,25.4,23.7,22.4],
-    [-208,165,1,0.77,26.6,33.3,34.0,31.9,27.0,30.9],
-    [-104,165,1,2.28,41.8,39.7,37.5,36.8,38.3,40.6,37.4,40.5],
-    [0,165,1,1.31,31.8,35.1,37.2,31.3,30.4,29.3],
-    [104,165,1,4.75,28.9,30.8,27.6,34.1,32.7,34.8,33.9,32.7],
-    [208,165,1,3.19,43.9,42.8,39.8,37.0,38.8,40.5,40.9,42.1],
-    [312,165,1,2.05,35.7,27.7,28.5,32.1,34.2,30.2],
-    [416,165,1,0.22,33.0,30.7,32.6,27.0,32.9,34.6],
-    [520,165,1,5.22,22.9,22.1,29.1,26.5,25.0,26.9,28.7],
-    [624,165,1,2.38,28.2,28.8,25.9,29.6,33.8,28.8,31.8,26.6],
-    [728,165,1,4.04,39.4,39.0,40.9,43.9,35.1,34.4,42.1,44.1],
-    [-728,0,0,2.8,39.9,39.9,46.2,45.7,49.4,48.0],
-    [-624,0,0,4.65,26.1,30.4,30.9,25.3,33.1,26.4],
-    [-520,0,0,2.54,26.7,21.9,21.9,27.5,23.4,23.9],
-    [-416,0,0,2.02,31.6,34.9,35.4,32.1,38.4,39.4,36.7,32.6],
-    [-312,0,0,0.46,30.4,30.4,31.3,28.7,31.3,32.9,32.7],
-    [-208,0,0,1.77,33.8,33.6,35.1,29.8,34.6,36.5,33.8],
-    [-104,0,0,4.0,35.9,31.1,33.6,38.2,38.4,37.4],
-    [104,0,1,1.07,44.8,41.9,35.5,45.3,35.8,38.0],
-    [208,0,1,2.52,37.5,36.1,39.6,43.2,42.3,35.2,36.0,40.5],
-    [312,0,1,2.16,34.1,35.4,40.8,31.6,36.7,33.9,39.6],
-    [416,0,1,5.67,31.3,34.7,27.7,31.8,36.5,28.5,32.6],
-    [520,0,1,4.67,41.7,35.3,35.4,38.0,41.8,42.7,41.9,40.1],
-    [624,0,1,4.79,27.6,24.5,24.6,30.2,26.2,25.5,30.0],
-    [728,0,1,5.7,32.6,34.3,34.6,35.1,38.6,35.7,31.8],
-    [832,0,1,0.18,38.9,44.6,37.9,46.2,39.5,38.7,44.5],
-    [-728,-165,0,4.19,39.4,40.6,46.6,41.8,47.4,45.6,41.6],
-    [-624,-165,0,3.22,33.6,36.0,32.4,34.0,37.1,33.4],
-    [-520,-165,0,4.32,26.9,26.9,28.2,28.8,25.7,23.8],
-    [-416,-165,0,0.86,28.3,26.0,26.1,25.8,27.8,25.8,24.5],
-    [-312,-165,0,2.66,23.9,29.1,25.7,25.0,22.7,28.1],
-    [-208,-165,0,2.38,25.1,33.4,26.8,25.7,29.0,26.3],
-    [-104,-165,0,5.48,38.8,41.2,35.3,43.1,42.7,41.0,42.9],
-    [0,-165,0,1.59,38.0,36.1,33.1,30.5,36.6,39.6,35.7,29.6],
-    [104,-165,0,0.11,24.7,24.5,22.4,24.7,23.4,27.6],
-    [208,-165,0,4.82,45.8,46.0,35.0,38.3,42.0,46.1,35.6],
-    [312,-165,0,0.69,29.4,28.9,32.1,34.4,27.5,32.6,32.6],
-    [416,-165,0,2.16,38.4,46.2,41.6,41.7,45.0,40.4,46.5,42.5],
-    [520,-165,0,4.18,46.0,35.0,36.6,43.6,44.5,35.6,42.9,42.5],
-    [624,-165,0,5.06,32.4,34.6,34.5,30.6,34.7,33.2,29.5,29.8],
-    [728,-165,0,4.72,28.8,24.3,24.1,25.2,28.1,23.4,27.0],
-    [832,-165,0,0.86,52.1,40.2,42.6,41.5,50.3,45.7,45.6,51.1],
-    [-624,-330,0,5.03,24.9,26.4,28.2,26.6,27.2,30.9,26.2],
-    [-520,-330,0,3.67,32.5,29.1,28.1,32.7,32.3,32.7,28.7,31.2],
-    [-416,-330,0,5.52,30.9,37.2,29.8,29.0,35.2,30.9,33.1,34.3],
-    [-312,-330,0,1.24,24.8,21.4,24.7,22.6,27.0,22.2,24.5,27.9],
-    [-208,-330,0,0.92,36.4,35.8,38.6,38.6,37.6,32.5],
-    [-104,-330,0,5.64,27.3,31.7,25.3,31.3,25.8,23.7,26.5],
-    [0,-330,0,4.49,36.0,32.1,27.3,33.1,28.5,27.3,36.2],
-    [104,-330,0,2.13,27.4,23.1,24.4,24.0,22.2,22.4,27.0],
-    [208,-330,0,3.28,37.2,40.0,39.2,46.2,41.3,39.3,36.6,41.5],
-    [312,-330,0,0.99,40.8,38.5,42.9,40.6,41.7,36.8,40.6,36.0],
-    [416,-330,0,1.01,23.0,28.1,30.2,30.2,26.7,28.3],
-    [520,-330,0,3.09,42.7,46.2,41.7,38.7,39.6,48.9,39.1,48.1],
-    [624,-330,0,4.82,33.3,38.4,30.3,31.9,34.0,32.9,37.3],
-    [728,-330,0,3.67,36.3,43.2,42.8,42.1,39.4,44.9,47.4,37.2],
-    [-416,-495,0,0.53,28.3,28.7,33.1,29.6,31.1,26.6,30.4,31.9],
-    [-312,-495,0,4.09,29.3,29.8,23.1,26.2,28.1,26.1,27.6,23.7],
-    [-208,-495,0,0.15,27.6,26.4,28.7,25.4,23.2,22.6],
-    [-104,-495,0,5.94,31.4,24.4,24.1,31.6,27.5,30.0],
-    [0,-495,0,2.56,29.8,28.5,30.0,32.4,26.9,28.4,30.3],
-    [104,-495,0,2.43,29.0,28.7,32.0,27.3,35.7,34.8,33.9],
-    [208,-495,0,5.64,43.8,39.0,44.0,40.9,46.3,40.1,38.0,46.1],
-    [312,-495,0,0.8,26.1,27.8,26.4,27.0,24.9,25.1,24.9],
-    [416,-495,0,2.81,35.4,39.7,43.3,43.1,38.2,47.1,43.6],
-    [520,-495,0,2.44,28.4,27.4,31.6,31.4,28.7,27.8,30.4,32.1],
-    [624,-495,0,4.43,24.6,25.7,22.9,24.1,25.5,23.3],
-    [-208,-660,0,0.97,37.4,46.5,40.4,38.8,38.7,40.6,36.2,45.1],
-    [-104,-660,0,4.86,43.2,45.0,38.1,40.7,38.6,45.5,40.0]
-  ];
-  /* plants:end */
+  const FULL = Math.PI * 2;
+  const FRAME_W = 1200, FRAME_H = 1000;   // the still's viewBox; the canvas crops it the same way
+  const CENTRE_X = 640, CENTRE_Y = 480;   // where the spiral comes from
+  const LENS = 760;
+  const LENGTH = 2800;       // depth of the spiral; objects start again at the far end
+  const NEAR = 105;          // closer than this an object is well outside the frame
+  const TWIST = 2.6;         // radians the spiral turns over its length
+
+  const OPENING = LENGTH;    // the opening flight goes round once and ends where it began
+  const OPENING_TIME = 7000; // ms
+  const SCROLL_TRIP = 3000;  // distance flown while the hero scrolls away
+  const SWIPE_TRIP = 4;      // distance per pixel swiped
+  const SHIFT = 46;          // how far the mouse moves the viewpoint
 
   /* ----------------------------------------------------------
-     SCENE (same measurements as the drawing on npec.html)
-     x runs along the belts, y away from the viewer, z up
+     SHAPES
+     An object is a list of convex parts. A part has faces with an
+     outward normal, and a face can carry flat marks (text lines,
+     windows). x is right, y is up, z is towards the viewer.
   ---------------------------------------------------------- */
 
-  const RAD = Math.PI / 180;
-  const FULL = Math.PI * 2;
-  const FRAME_W = 1200, FRAME_H = 560;
-  const BELTS = [660, 495, 330, 165, 0, -165, -330, -495, -660];
-  const BELT_HALF = 48, BELT_TOP = 20, POT_H = 26, CAM_Z = 252;
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
 
-  const LEAN = 6;            // degrees the mouse can turn the view, each way
-  const TILT = 4;            // degrees the mouse can tip the view, each way
-  const WALK = 24;           // degrees around the plant while the hero scrolls away
-  const SCROLL_SPIN = 120;   // degrees the red plant turns over the same scroll
-  const FIRST_TURN = 14000;  // ms for the opening turn
-  const FIRST_WAIT = 900;
-
-  let yaw = 0, tilt = 0, spin = 0;
-  let ctx, scale = 1, offX = 0, offY = 0;
-  let ax, ay, bx, by, cz;    // where one step along x, y and z lands on the canvas
-
-  function setView() {
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    // tipping the view: the floor gets deeper as heights get shorter
-    const floor = Math.sin(45 * RAD + tilt) / Math.sin(45 * RAD);
-    cz = -Math.cos(45 * RAD + tilt) / Math.cos(45 * RAD) * scale;
-    ax = (c * 0.9615 + s * 0.5694) * scale;
-    ay = (c * 0.2753 - s * 0.8223) * scale * floor;
-    bx = (c * 0.5694 - s * 0.9615) * scale;
-    by = (-c * 0.8223 - s * 0.2753) * scale * floor;
+  function normal(p) {
+    const a = sub(p[1], p[0]), b = sub(p[2], p[0]);
+    const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const l = Math.hypot(n[0], n[1], n[2]) || 1;
+    return [n[0] / l, n[1] / l, n[2] / l];
   }
 
-  function px(x, y) { return offX + x * ax + y * bx; }
-  function py(x, y, z) { return offY + x * ay + y * by + z * cz; }
+  function part(faces, tone) {
+    const all = faces.flatMap(function (f) { return f.points; });
+    const mid = [0, 1, 2].map(function (i) {
+      return all.reduce(function (s, p) { return s + p[i]; }, 0) / all.length;
+    });
+    faces.forEach(function (f) { f.normal = normal(f.points); f.marks = f.marks || []; });
+    return { faces: faces, tone: tone, mid: mid };
+  }
+
+  // A round part sets smooth to its axis (1 = y, 2 = z), so its curved side gets no lines.
+  // Outline in x and y (counter-clockwise), pushed from z0 to z1. Faces: front, back, then the edges
+  function slab(outline, z0, z1, tone) {
+    const faces = [
+      { points: outline.map(function (p) { return [p[0], p[1], z1]; }) },
+      { points: outline.map(function (p) { return [p[0], p[1], z0]; }).reverse() }
+    ];
+    outline.forEach(function (p, i) {
+      const q = outline[(i + 1) % outline.length];
+      faces.push({ points: [[p[0], p[1], z1], [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1]] });
+    });
+    return part(faces, tone);
+  }
+
+  // Faces of a box: 0 front, 1 back, 2 bottom, 3 right, 4 top, 5 left
+  function box(x, y, z, w, h, d, tone) {
+    return slab([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], z, z + d, tone);
+  }
+
+  function circle(cx, cy, r, n) {
+    return Array.from({ length: n }, function (_, i) {
+      return [cx + r * Math.cos(i / n * FULL), cy + r * Math.sin(i / n * FULL)];
+    });
+  }
+
+  // Turns a part a quarter, so that what faced the viewer faces up
+  function lay(p) {
+    const turn = function (q) { return [q[0], q[2], -q[1]]; };
+    p.faces.forEach(function (f) { f.points = f.points.map(turn); f.normal = turn(f.normal); });
+    p.mid = turn(p.mid);
+    return p;
+  }
+
+  // Marks as rectangles on a box face, in fractions of its width and height from the lower left
+  function mark(p, face, rects, ink) {
+    const f = p.faces[face], q = f.points;
+    // corner that is lower left when looking at the face, and the directions along it
+    const at = { 0: [0, 1, 3], 1: [3, 2, 0], 3: [0, 1, 3], 5: [1, 0, 2], 4: [3, 0, 2] }[face];
+    const o = q[at[0]], u = sub(q[at[1]], o), v = sub(q[at[2]], o);
+    rects.forEach(function (r) {
+      const spot = function (a, b) { return [0, 1, 2].map(function (i) { return o[i] + u[i] * a + v[i] * b; }); };
+      f.marks.push({ ink: ink, points: r.length > 4 || Array.isArray(r[0])
+        ? r.map(function (c) { return spot(c[0], c[1]); })
+        : [spot(r[0], r[1]), spot(r[0] + r[2], r[1]), spot(r[0] + r[2], r[1] + r[3]), spot(r[0], r[1] + r[3])] });
+    });
+    return p;
+  }
+
+  const LINES = [[0.14, 0.76, 0.42, 0.06], [0.14, 0.6, 0.72, 0.045], [0.14, 0.48, 0.72, 0.045], [0.14, 0.36, 0.72, 0.045], [0.14, 0.24, 0.4, 0.045]];
+
+  const make = {
+    documents: function (tone) {
+      const page = function (y, turn, h) {
+        const p = box(-40, y, -52, 80, h, 104, tone);
+        const c = Math.cos(turn), s = Math.sin(turn);
+        const spin = function (q) { return [q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c]; };
+        p.faces.forEach(function (f) { f.points = f.points.map(spin); f.normal = spin(f.normal); });
+        return p;
+      };
+      const top = page(12, -0.1, 14);
+      mark(top, 4, LINES, 'soft');
+      mark(top, 4, [[0.12, 0.465, 0.76, 0.075]], 'red');
+      return [page(-26, 0.06, 18), page(-8, 0.3, 20), top];
+    },
+    bubble: function (tone) {
+      const b = box(-66, -30, -11, 132, 78, 22, tone);
+      const text = [[0.12, 0.68, 0.72, 0.09], [0.12, 0.45, 0.6, 0.09], [0.12, 0.22, 0.38, 0.09]];
+      mark(b, 0, text, 'pale');
+      mark(b, 1, text, 'pale');
+      return [slab([[-42, -58], [-12, -30], [-42, -30]], -10, 10, tone), b];
+    },
+    container: function (tone) {
+      const b = box(-88, -33, -33, 176, 66, 66, tone);
+      const ribs = Array.from({ length: 15 }, function (_, i) { return [0.045 + i * 0.062, 0.12, 0.022, 0.76]; });
+      mark(b, 0, ribs, 'soft');
+      mark(b, 1, ribs, 'soft');
+      mark(b, 3, [[0.1, 0.1, 0.36, 0.8], [0.54, 0.1, 0.36, 0.8]], 'soft');
+      mark(b, 5, [[0.1, 0.1, 0.36, 0.8], [0.54, 0.1, 0.36, 0.8]], 'soft');
+      return [b];
+    },
+    house: function (tone) {
+      // the outline is the gable; the long walls and the roof are its edges
+      const body = slab([[-42, -46], [42, -46], [42, 6], [0, 48], [-42, 6]], -56, 56, tone);
+      mark(body, 3, [[0.1, 0.3, 0.2, 0.42], [0.42, 0, 0.17, 0.68], [0.7, 0.3, 0.2, 0.42]], 'soft');
+      body.faces[0].marks.push({ ink: 'soft', points: [[-13, -20, 56], [13, -20, 56], [13, 6, 56], [-13, 6, 56]] });
+      body.faces[1].marks.push({ ink: 'soft', points: [[13, -20, -56], [-13, -20, -56], [-13, 6, -56], [13, 6, -56]] });
+      const dormer = box(8, 8, -24, 30, 28, 48, 'red');
+      mark(dormer, 3, [[0.12, 0.2, 0.34, 0.6], [0.54, 0.2, 0.34, 0.6]], 'pale');
+      dormer.lift = 26;
+      return [body, dormer];
+    },
+    plant: function (tone) {
+      const a = 25, b = 33, y0 = -54, y1 = -14;
+      const low = [[-a, y0, a], [a, y0, a], [a, y0, -a], [-a, y0, -a]], high = [[-b, y1, b], [b, y1, b], [b, y1, -b], [-b, y1, -b]];
+      const faces = [{ points: high.slice() }, { points: low.slice().reverse() }];
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; faces.push({ points: [low[i], low[j], high[j], high[i]] }); }
+      faces[0].marks = [{ ink: 'soft', points: high.map(function (p) { return [p[0] * 0.8, y1, p[2] * 0.8]; }) }];
+      const parts = [part(faces, tone)];
+      for (let i = 0; i < 8; i++) {
+        const t = i * FULL / 8 + 0.2, L = 62 + (i * 37 % 5) * 4, c = Math.cos(t), s = Math.sin(t);
+        const points = circle(0, 0, 1, 14).map(function (p) {
+          const along = L * (0.55 + 0.45 * p[0]), wide = L * 0.25 * p[1];
+          return [along * c - wide * s, y1 + along * 0.62, along * s + wide * c];
+        });
+        const leaf = part([{ points: points }], tone);
+        leaf.flat = true;
+        leaf.vein = [[0, y1, 0], [0.8 * L * c, y1 + 0.5 * L, 0.8 * L * s]];
+        leaf.lift = 12;
+        parts.push(leaf);
+      }
+      return parts;
+    },
+    television: function (tone) {
+      const set = box(-74, -32, -7, 148, 88, 14, tone);
+      mark(set, 0, [[0.04, 0.07, 0.92, 0.86]], 'soft');
+      mark(set, 0, [[[0.43, 0.33], [0.6, 0.5], [0.43, 0.67]]], 'red');
+      return [box(-32, -52, -16, 64, 6, 32, tone), box(-5, -46, -4, 10, 14, 8, tone), set];
+    },
+    camera: function (tone) {
+      const body = box(-46, -28, -26, 92, 56, 44, tone);
+      const lens = slab(circle(4, 0, 23, 18), 18, 44, tone);
+      lens.faces[0].marks = [{ ink: 'soft', points: circle(4, 0, 16, 18).map(function (p) { return [p[0], p[1], 44]; }) },
+        { ink: 'red', points: circle(4, 0, 6, 12).map(function (p) { return [p[0], p[1], 44]; }) }];
+      lens.smooth = 2;
+      return [body, lens, box(-32, 28, -14, 26, 10, 22, tone)];
+    },
+    chart: function (tone) {
+      const bars = [34, 58, 46, 92].map(function (h, i) { return box(-55 + i * 29, -40, -11, 22, h, 22, i === 3 ? 'red' : tone); });
+      return [box(-66, -48, -24, 132, 8, 48, tone)].concat(bars);
+    },
+    database: function (tone) {
+      return [-46, -14, 18].map(function (y) {
+        const disc = lay(slab(circle(0, 0, 44, 24), y, y + 26, tone));
+        disc.smooth = 1;
+        return disc;
+      });
+    },
+    browser: function (tone) {
+      const w = box(-72, -48, -6, 144, 96, 12, tone);
+      mark(w, 0, [[0, 0.86, 1, 0.14], [0.07, 0.42, 0.4, 0.32], [0.55, 0.66, 0.36, 0.06], [0.55, 0.54, 0.36, 0.06], [0.55, 0.42, 0.22, 0.06], [0.07, 0.12, 0.4, 0.2], [0.55, 0.12, 0.36, 0.2]], 'soft');
+      return [w];
+    },
+    cube: function (tone) { return [box(-10, -10, -10, 20, 20, 20, tone)]; }
+  };
+
+  /* ----------------------------------------------------------
+     WHERE EVERYTHING STARTS
+     name, tone, depth, angle on the spiral, distance from its axis,
+     then the object's own tilt, turn and turning over one trip
+  ---------------------------------------------------------- */
+
+  const CAST = [
+    ['documents',  'light', 470,  5.55, 215, 0.62, -0.5, 1.5],
+    ['container',  'red',   690,  0.62, 215, 0.42, -0.62, 1.7],
+    ['plant',      'dark',  880,  2.62, 235, 0.45, 0.3, 1.9],
+    ['television', 'light', 1010, 4.2,  240, 0.2,  0.55, -1.4],
+    ['house',      'light', 1210, 1.3,  250, 0.42, -0.85, 1.6],
+    ['camera',     'dark',  1370, 5.7,  235, 0.22, -0.6, -1.6],
+    ['chart',      'light', 1560, 3.2,  235, 0.35, 0.5, 1.7],
+    ['database',   'dark',  1740, 0.4,  240, 0.45, 0.2, 1.3],
+    ['bubble',     'red',   1930, 2.1,  215, 0.12, 0.45, -1.2],
+    ['browser',    'light', 2110, 4.7,  235, 0.18, -0.5, 1.5],
+    ['container',  'light', 2290, 1.0,  240, 0.4,  0.7, -1.7],
+    ['plant',      'light', 2460, 3.6,  235, 0.45, 0.1, 1.9],
+    ['documents',  'dark',  2630, 5.9,  235, 0.6,  0.6, -1.5]
+  ].map(function (c) {
+    return { parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4] * 1.12, size: 1.32, tilt: c[5], turn: c[6], spin: c[7] };
+  });
+
+  // Small cubes in between, like loose data points
+  for (let i = 0; i < 46; i++) {
+    const r = (i * 0.618034) % 1, q = (i * 0.754878) % 1, w = (i * 0.569841) % 1;
+    CAST.push({
+      parts: make.cube(i % 9 === 4 ? 'red' : i % 3 === 0 ? 'dark' : 'light'),
+      depth: r * LENGTH, angle: q * FULL, radius: 170 + w * 420, size: 0.35 + w * 0.55,
+      tilt: q * 3, turn: w * 3, spin: 3 + r * 3
+    });
+  }
 
   /* ----------------------------------------------------------
      COLOURS, read from the .street-view tokens in main.css
   ---------------------------------------------------------- */
 
-  let tones;
+  let tones, paper;
 
   function rgb(hex) {
     const n = parseInt(hex.slice(1), 16);
     return [n >> 16, (n >> 8) & 255, n & 255];
   }
 
+  function mix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
   function readTones() {
     const css = getComputedStyle(holder);
-    const v = function (name) { return css.getPropertyValue(name).trim(); };
-    const light = { top: v('--sv-n-r'), front: v('--sv-n-w'), side: v('--sv-n-s'), soil: v('--sv-n-g'), edge: v('--sv-edge'), width: 0.7, vein: v('--sv-edge'), veinWidth: 0.5 };
-    light.leafFar = light.top;
-    light.leafNear = light.front;
-    const dark = { top: v('--sv-s-r'), front: v('--sv-s-w'), side: v('--sv-s-s'), soil: v('--sv-s-g'), edge: v('--sv-str-edge'), width: 0.7, vein: v('--sv-str-edge'), veinWidth: 0.5 };
-    dark.leafFar = dark.top;
-    dark.leafNear = dark.front;
-    const red = Object.assign({}, light, { edge: v('--sv-own-edge'), width: 1.6, leafFar: v('--color-accent-red'), leafNear: '#D91B00', vein: '#FFD9D2', veinWidth: 0.8 });
-    tones = { light: light, dark: dark, red: red, frontRgb: rgb(light.front), sideRgb: rgb(light.side) };
+    const v = function (name) { return rgb(css.getPropertyValue(name).trim()); };
+    const red = v('--color-accent-red'), pale = rgb('#FFD9D2');
+    paper = v('--color-bg');
+    tones = {
+      light: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-edge'), line: 1, red: red, pale: pale },
+      dark: { lit: v('--sv-s-r'), mid: v('--sv-s-w'), dim: v('--sv-s-s'), soft: v('--sv-s-g'), edge: v('--sv-str-edge'), line: 1, red: red, pale: pale },
+      red: { lit: red, mid: rgb('#D91B00'), dim: rgb('#A81500'), soft: rgb('#A81500'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale }
+    };
   }
 
   /* ----------------------------------------------------------
      DRAWING
   ---------------------------------------------------------- */
 
-  function face(points, fill, tone) {
-    ctx.beginPath();
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      ctx.lineTo(px(p[0], p[1]), py(p[0], p[1], p[2]));
-    }
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (tone) {
-      ctx.strokeStyle = tone.edge;
-      ctx.lineWidth = tone.width * scale;
-      ctx.stroke();
-    }
-  }
-
-  function box(x, y, z, w, d, h, tone) {
-    const X = x + w, Y = y + d, Z = z + h;
-    face([[x, y, z], [X, y, z], [X, y, Z], [x, y, Z]], tone.front, tone);
-    face([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]], tone.side, tone);
-    face([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]], tone.top, tone);
-  }
-
-  function belt(y) {
-    const near = y - BELT_HALF, far = y + BELT_HALF;
-    box(-1200, near, 0, 2400, BELT_HALF * 2, BELT_TOP, tones.light);
-    ctx.fillStyle = tones.light.soil;
-    ctx.beginPath();
-    for (let x = -1200; x < 1200; x += 46) {
-      ctx.moveTo(px(x, near), py(x, near, 7));
-      ctx.lineTo(px(x + 5, near), py(x + 5, near, 7));
-      ctx.lineTo(px(x + 5, near), py(x + 5, near, 12));
-      ctx.lineTo(px(x, near), py(x, near, 12));
-    }
-    ctx.fill();
-    ctx.beginPath();
-    for (let x = -1200; x < 1200; x += 16) {
-      ctx.moveTo(px(x, near + 6), py(x, near + 6, BELT_TOP));
-      ctx.lineTo(px(x, far - 6), py(x, far - 6, BELT_TOP));
-    }
-    ctx.strokeStyle = tones.light.edge;
-    ctx.lineWidth = 0.5 * scale;
-    ctx.stroke();
-  }
-
-  function mix(a, b, t) {
-    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
-  }
-
-  function pot(x, y, tone, turn) {
-    const c = Math.cos(turn), s = Math.sin(turn);
-    const corner = function (r, i, z) {
-      const u = (i === 0 || i === 3) ? -r : r, v = i < 2 ? -r : r;
-      return [x + u * c - v * s, y + u * s + v * c, z];
-    };
-    const low = BELT_TOP, high = BELT_TOP + POT_H;
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
-      const side = [corner(22.8, i, low), corner(22.8, j, low), corner(30, j, high), corner(30, i, high)];
-      const x0 = px(side[0][0], side[0][1]), y0 = py(side[0][0], side[0][1], low);
-      const x1 = px(side[1][0], side[1][1]), y1 = py(side[1][0], side[1][1], low);
-      const x2 = px(side[2][0], side[2][1]), y2 = py(side[2][0], side[2][1], high);
-      if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) >= 0) continue;   // facing away
-      // a side darkens as it turns from the front to the right
-      const right = Math.max(0, Math.sin(turn + i * Math.PI / 2));
-      const shade = tone === tones.red ? mix(tones.frontRgb, tones.sideRgb, right) : (i === 1 ? tone.side : tone.front);
-      face(side, shade, tone);
-    }
-    face([0, 1, 2, 3].map(function (i) { return corner(30, i, high); }), tone.top, tone);
-    face([0, 1, 2, 3].map(function (i) { return corner(25, i, high); }), tone.soil);
-  }
-
-  // One leaf, lying along +x: an oval that rises towards its tip
-  const OVAL = [];
-  for (let t = 0; t < 16; t++) {
-    const u = t / 16 * FULL;
-    OVAL.push([0.55 + 0.45 * Math.cos(u), 0.27 * Math.sin(u) * (1 - 0.15 * Math.cos(u))]);
-  }
-
-  function rosette(x, y, tone, start, sizes, from) {
-    const z = BELT_TOP + POT_H;
-    const n = sizes.length - from;
-    const order = [];
-    for (let i = 0; i < n; i++) {
-      const a = start + i * FULL / n;
-      order.push([Math.sin(a + yaw), a, sizes[from + i]]);
-    }
-    order.sort(function (p, q) { return q[0] - p[0]; });   // far leaves first
-    for (const [depth, a, L] of order) {
-      const c = Math.cos(a) * L, s = Math.sin(a) * L;
-      ctx.beginPath();
-      for (const [lx, ly] of OVAL) {
-        const X = x + lx * c - ly * s, Y = y + lx * s + ly * c;
-        ctx.lineTo(px(X, Y), py(X, Y, z + lx * L * 0.42));
-      }
-      ctx.closePath();
-      ctx.fillStyle = -depth < 0.3 ? tone.leafFar : tone.leafNear;
-      ctx.fill();
-      ctx.strokeStyle = tone.edge;
-      ctx.lineWidth = tone.width * scale;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(px(x, y), py(x, y, z));
-      ctx.lineTo(px(x + 0.8 * c, y + 0.8 * s), py(x + 0.8 * c, y + 0.8 * s, z + 0.34 * L));
-      ctx.strokeStyle = tone.vein;
-      ctx.lineWidth = tone.veinWidth * scale;
-      ctx.stroke();
-    }
-  }
-
-  function row(y, fromX, toX) {
-    for (const p of PLANTS) {
-      if (p[1] !== y || p[0] < fromX || p[0] > toX) continue;
-      const X = px(p[0], y), Y = py(p[0], y, 40), r = 75 * scale;
-      if (X < -r || Y < -r || X > canvas.width + r || Y > canvas.height + r) continue;
-      const tone = p[2] ? tones.dark : tones.light;
-      pot(p[0], y, tone, 0);
-      rosette(p[0], y, tone, p[3], p, 4);
-    }
-  }
-
-  function ray(from, to) {
-    ctx.beginPath();
-    ctx.moveTo(px(from[0], from[1]), py(from[0], from[1], from[2]));
-    ctx.lineTo(px(to[0], to[1]), py(to[0], to[1], to[2]));
-    ctx.setLineDash([4 * scale, 5 * scale]);
-    ctx.strokeStyle = tones.red.leafFar;
-    ctx.lineWidth = scale;
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function drawBehind() {
-    for (const y of BELTS) {
-      if (y < 0) break;
-      if (y === 0) {
-        // side camera on its stand, in the aisle behind the belt
-        box(12, 92, 0, 8, 8, 62, tones.dark);
-        box(-6, 78, 62, 44, 34, 30, tones.dark);
-        face([[4, 78, 69], [26, 78, 69], [26, 78, 84], [4, 78, 84]], tones.dark.soil);
-        box(-79, 61, 0, 10, 10, CAM_Z, tones.light);
-        box(69, 61, 0, 10, 10, CAM_Z, tones.light);
-        box(-79, 61, CAM_Z, 158, 10, 10, tones.light);
-      }
-      belt(y);
-      row(y, -2000, y === 0 ? -1 : 2000);
-    }
-  }
-
-  function drawRed() {
-    pot(0, 0, tones.red, spin);
-    rosette(0, 0, tones.red, RED[0] + spin, RED, 1);
-  }
-
-  function drawFront() {
-    row(0, 1, 2000);
-    box(-5, -20, CAM_Z, 10, 81, 10, tones.light);
-    box(-26, -24, CAM_Z - 34, 52, 48, 34, tones.dark);
-    face([[-16, -24, CAM_Z - 24], [4, -24, CAM_Z - 24], [4, -24, CAM_Z - 10], [-16, -24, CAM_Z - 10]], tones.dark.soil);
-    for (const y of BELTS) {
-      if (y >= 0) continue;
-      belt(y);
-      row(y, -2000, 2000);
-    }
-    const ends = [[-48, -48, 24], [48, -48, 24], [48, 48, 24], [-48, 48, 24]];
-    ends.forEach(function (e) { ray([0, 0, CAM_Z - 34], e); });
-    ends.push([-46, 0, 64], [46, 0, 64]);
-    ray([15, 78, 76], ends[4]);
-    ray([15, 78, 76], ends[5]);
-    ctx.fillStyle = tones.red.leafFar;
-    ends.forEach(function (e) {
-      ctx.beginPath();
-      ctx.arc(px(e[0], e[1]), py(e[0], e[1], e[2]), 2.5 * scale, 0, FULL);
-      ctx.fill();
-    });
-  }
-
-  /* ----------------------------------------------------------
-     CANVAS
-     While only the red plant turns, everything behind and in front
-     of it is reused from two stored layers.
-  ---------------------------------------------------------- */
-
   const canvas = document.createElement('canvas');
-  const behind = document.createElement('canvas');
-  const front = document.createElement('canvas');
-  const main = canvas.getContext('2d');
-  let layersFor = '';
+  const ctx = canvas.getContext('2d');
+  let scale = 1, offX = 0, offY = 0, pixel = 1;
+  let travel = 0, eyeX = 0, eyeY = 0;
+  const LIGHT = [-0.42, 0.76, 0.5];
 
-  function resize() {
-    const w = holder.clientWidth, h = holder.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [canvas, behind, front]) {
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
-      c.getContext('2d').lineJoin = 'round';
+  function paint(colour, haze) {
+    const c = haze ? mix(colour, paper, haze) : colour;
+    return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+  }
+
+  function shade(tone, n) {
+    const b = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
+    return b > 0.3 ? mix(tone.mid, tone.lit, Math.min(1, (b - 0.3) / 0.4)) : mix(tone.dim, tone.mid, Math.max(0, (b + 0.4) / 0.7));
+  }
+
+  function drawObject(o, z) {
+    const angle = o.angle + (o.depth - z) / LENGTH * TWIST;
+    const born = Math.min(1, (LENGTH - z) / 500);
+    const size = o.size * born * (2 - born);     // grows out of the distance
+    if (size < 0.02) return;
+    const X = Math.cos(angle) * o.radius - eyeX, Y = Math.sin(angle) * o.radius - eyeY;
+    const reach = 125 * size * LENS / z * scale;
+    const cx = offX + X * LENS / z * scale, cy = offY - Y * LENS / z * scale;
+    if (cx < -reach || cy < -reach || cx > canvas.width + reach || cy > canvas.height + reach) return;
+
+    const turn = o.turn + (o.depth - z) / LENGTH * o.spin * 2;
+    const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(o.tilt), sp = Math.sin(o.tilt);
+    const rotate = function (p) {
+      const x = p[0] * ct + p[2] * st, w = -p[0] * st + p[2] * ct;
+      return [x, p[1] * cp - w * sp, p[1] * sp + w * cp];
+    };
+    const place = function (p) {
+      const r = rotate(p), k = LENS / Math.max(20, z - r[2] * size) * scale;
+      return [offX + (X + r[0] * size) * k, offY - (Y + r[1] * size) * k];
+    };
+    const trace = function (points) {
+      ctx.beginPath();
+      points.forEach(function (p, i) {
+        const s = place(p);
+        if (i) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]);
+      });
+      ctx.closePath();
+    };
+
+    const haze = Math.max(0, Math.min(0.6, (z - 900) / (LENGTH - 900) * 0.7));
+    const line = Math.max(0.6 * pixel, Math.min(2.2, 640 / z) * scale);
+    const eye = [-X, -Y, z];
+    const order = o.parts.map(function (p) {
+      const m = rotate(p.mid);
+      // nearest part last; "lift" settles parts that rest on another one
+      return { part: p, near: m[2] + (p.lift ? rotate([0, p.lift, 0])[2] : 0) };
+    }).sort(function (a, b) { return a.near - b.near; });
+
+    for (const item of order) {
+      const p = item.part, tone = tones[p.tone];
+      const edge = paint(tone.edge, haze);
+      for (const f of p.faces) {
+        let n = rotate(f.normal);
+        const c = rotate(f.points[0]);
+        const facing = n[0] * (eye[0] - c[0] * size) + n[1] * (eye[1] - c[1] * size) + n[2] * (eye[2] - c[2] * size);
+        if (facing <= 0) {
+          if (!p.flat) continue;
+          n = [-n[0], -n[1], -n[2]];
+        }
+        const fill = paint(shade(tone, n), haze);
+        trace(f.points);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = p.smooth && Math.abs(f.normal[p.smooth]) < 0.5 ? fill : edge;
+        ctx.lineWidth = line * tone.line;
+        ctx.stroke();
+        if (z < 1900) for (const m of f.marks) {
+          trace(m.points);
+          ctx.fillStyle = paint(tone[m.ink], haze);
+          ctx.fill();
+        }
+      }
+      if (p.vein) {
+        const a = place(p.vein[0]), b = place(p.vein[1]);
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = line * 0.7;
+        ctx.stroke();
+      }
     }
-    // same crop as the SVG background: cover, with its background-position
-    const at = parseFloat(getComputedStyle(holder).backgroundPositionX) / 100;
-    scale = Math.max(canvas.width / FRAME_W, canvas.height / FRAME_H);
-    offX = (canvas.width - FRAME_W * scale) * at + FRAME_W / 2 * scale;
-    offY = canvas.height / 2;
-    layersFor = '';
   }
 
   function render() {
-    setView();
-    const key = yaw.toFixed(4) + ' ' + tilt.toFixed(4);
-    if (key !== layersFor) {
-      ctx = behind.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawBehind();
-      ctx = front.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawFront();
-      layersFor = key;
-    }
-    ctx = main;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(behind, 0, 0);
-    drawRed();
-    ctx.drawImage(front, 0, 0);
+    const seen = [];
+    for (const o of CAST) {
+      const z = (((o.depth - travel) % LENGTH) + LENGTH) % LENGTH;
+      if (z > NEAR) seen.push([z, o]);
+    }
+    seen.sort(function (a, b) { return b[0] - a[0]; });
+    for (const s of seen) drawObject(s[1], s[0]);
+  }
+
+  function resize() {
+    pixel = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(holder.clientWidth * pixel);
+    canvas.height = Math.round(holder.clientHeight * pixel);
+    ctx.lineJoin = 'round';
+    // same crop as the still: background-size cover, or larger on phones
+    const zoom = parseFloat(getComputedStyle(holder).getPropertyValue('--hero-zoom')) || 1;
+    scale = Math.max(canvas.width / FRAME_W, canvas.height / FRAME_H) * zoom;
+    offX = canvas.width / 2 + (CENTRE_X - FRAME_W / 2) * scale;
+    offY = canvas.height / 2 + (CENTRE_Y - FRAME_H / 2) * scale;
   }
 
   /* ----------------------------------------------------------
      MOVEMENT
   ---------------------------------------------------------- */
 
-  let aimYaw = 0, aimTilt = 0, aimSpin = 0;
   let mouseX = 0, mouseY = 0, swipe = 0, swipeSpeed = 0;
-  let turnTime = -FIRST_WAIT, last = 0, frame = 0, onScreen = false;
-
-  function ease(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
-
-  function aim() {
-    const walked = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
-    aimYaw = (walked * WALK + mouseX * LEAN) * RAD;
-    aimTilt = mouseY * TILT * RAD;
-    aimSpin = (walked * SCROLL_SPIN + swipe) * RAD;
-  }
+  let openingTime = -300, last = 0, frame = 0, onScreen = false;
 
   function step(now) {
     frame = 0;
     const dt = Math.min(50, now - last || 16);
     last = now;
-    turnTime = Math.min(FIRST_TURN, turnTime + dt);
+    openingTime = Math.min(OPENING_TIME, openingTime + dt);
     if (swipeSpeed) {
       swipe += swipeSpeed * dt;
-      swipeSpeed *= Math.exp(-dt / 450);
-      if (Math.abs(swipeSpeed) < 0.004) swipeSpeed = 0;
+      swipeSpeed *= Math.exp(-dt / 600);
+      if (Math.abs(swipeSpeed) < 0.01) swipeSpeed = 0;
     }
-    aim();
-    const k = 1 - Math.exp(-dt / 180);
-    const opening = ease(Math.max(0, turnTime) / FIRST_TURN) * FULL;
-    const wantSpin = aimSpin + opening;
-    yaw += (aimYaw - yaw) * k;
-    tilt += (aimTilt - tilt) * k;
-    spin += (wantSpin - spin) * k;
-    const rest = turnTime === FIRST_TURN && !swipeSpeed &&
-      Math.abs(aimYaw - yaw) + Math.abs(aimTilt - tilt) + Math.abs(wantSpin - spin) < 0.0008;
+    const o = Math.max(0, openingTime) / OPENING_TIME;
+    // starts gently, then a long glide to rest
+    const opening = (1 - Math.pow(1 - o, 4)) * Math.min(1, o * 8);
+    const scrolled = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+    const aim = opening * OPENING + scrolled * SCROLL_TRIP + swipe;
+    const k = 1 - Math.exp(-dt / 170);
+    travel += (aim - travel) * k;
+    eyeX += (mouseX * SHIFT - eyeX) * k * 0.5;
+    eyeY += (mouseY * SHIFT - eyeY) * k * 0.5;
     render();
+    const rest = openingTime === OPENING_TIME && !swipeSpeed && Math.abs(aim - travel) < 0.3 &&
+      Math.abs(mouseX * SHIFT - eyeX) + Math.abs(mouseY * SHIFT - eyeY) < 0.2;
     if (!rest) wake();
   }
 
@@ -469,19 +440,10 @@
 
     new ResizeObserver(function () { resize(); render(); }).observe(holder);
 
-    new MutationObserver(function () { readTones(); layersFor = ''; render(); })
+    new MutationObserver(function () { readTones(); render(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     window.addEventListener('scroll', wake, { passive: true });
-
-    hero.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      const r = hero.getBoundingClientRect();
-      mouseX = 1 - 2 * (e.clientX - r.left) / r.width;
-      mouseY = 1 - 2 * (e.clientY - r.top) / r.height;
-      wake();
-    });
-    hero.addEventListener('pointerleave', function () { mouseX = mouseY = 0; wake(); });
 
     let touchX = null, touchTime = 0;
     hero.addEventListener('pointerdown', function (e) {
@@ -491,14 +453,21 @@
       swipeSpeed = 0;
     });
     hero.addEventListener('pointermove', function (e) {
-      if (touchX === null || !e.isPrimary) return;
-      const moved = (e.clientX - touchX) * 0.7;
-      swipe += moved;
-      swipeSpeed = moved / Math.max(8, e.timeStamp - touchTime);
-      touchX = e.clientX;
-      touchTime = e.timeStamp;
+      if (e.pointerType === 'mouse') {
+        const r = hero.getBoundingClientRect();
+        mouseX = 2 * (e.clientX - r.left) / r.width - 1;
+        mouseY = 1 - 2 * (e.clientY - r.top) / r.height;
+      } else {
+        if (touchX === null || !e.isPrimary) return;
+        const moved = (touchX - e.clientX) * SWIPE_TRIP;   // swipe left to fly on, right to fly back
+        swipe += moved;
+        swipeSpeed = moved / Math.max(8, e.timeStamp - touchTime);
+        touchX = e.clientX;
+        touchTime = e.timeStamp;
+      }
       wake();
     });
+    hero.addEventListener('pointerleave', function () { mouseX = mouseY = 0; wake(); });
     const release = function () { touchX = null; };
     hero.addEventListener('pointerup', release);
     hero.addEventListener('pointercancel', release);
