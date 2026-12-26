@@ -5,7 +5,8 @@
    Small drawings of things from the projects (documents, a
    container, a house, a plant, a television ...) sit on a long
    spiral in the distance. Travelling along it makes them turn,
-   grow and sweep past the viewer.
+   grow large and shoot past the viewer, off the edges of the screen.
+   They fade where they pass behind the text and the menu.
 
    The page first shows assets/hero-*.svg, a still of this scene.
    Once everything else has loaded the canvas takes over from the
@@ -22,8 +23,9 @@
 
   const hero = document.querySelector('.hero');
   const holder = document.querySelector('.hero__drawing');
+  const still = document.querySelector('.hero__still');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!hero || !holder || calm.matches) return;
+  if (!hero || !holder || !still || calm.matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
 
   const FULL = Math.PI * 2;
@@ -31,11 +33,13 @@
   const CENTRE_X = 640, CENTRE_Y = 480;   // where the spiral comes from
   const LENS = 760;
   const LENGTH = 2800;       // depth of the spiral; objects start again at the far end
-  const NEAR = 105;          // closer than this an object is well outside the frame
+  const NEAR = 225;          // closest an object gets; by then it has left the screen
+  const LEAVE = 640;         // from this depth on it also swings outwards
+  const SWING = 1300;        // how far, in frame units, by the time it is nearest
   const TWIST = 2.6;         // radians the spiral turns over its length
 
-  const OPENING = LENGTH;    // the opening flight goes round once and ends where it began
-  const OPENING_TIME = 7000; // ms
+  const OPENING = LENGTH * 2;   // the opening flight goes round twice and ends where it began
+  const OPENING_TIME = 12000;   // ms
   const SCROLL_TRIP = 3000;  // distance flown while the hero scrolls away
   const SWIPE_TRIP = 4;      // distance per pixel swiped
   const SHIFT = 46;          // how far the mouse moves the viewpoint
@@ -231,7 +235,7 @@
     ['plant',      'light', 2460, 3.6,  235, 0.45, 0.1, 1.9],
     ['documents',  'dark',  2630, 5.9,  235, 0.6,  0.6, -1.5]
   ].map(function (c) {
-    return { parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4] * 1.12, size: 1.32, tilt: c[5], turn: c[6], spin: c[7] };
+    return { parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4], size: 1.5, tilt: c[5], turn: c[6], spin: c[7] };
   });
 
   // Small cubes in between, like loose data points
@@ -296,8 +300,9 @@
     const born = Math.min(1, (LENGTH - z) / 500);
     const size = o.size * born * (2 - born);     // grows out of the distance
     if (size < 0.02) return;
-    const X = Math.cos(angle) * o.radius - eyeX, Y = Math.sin(angle) * o.radius - eyeY;
-    const reach = 125 * size * LENS / z * scale;
+    const swing = Math.pow(Math.max(0, (LEAVE - z) / (LEAVE - NEAR)), 3) * SWING * z / LENS;
+    const X = Math.cos(angle) * (o.radius + swing) - eyeX, Y = Math.sin(angle) * (o.radius + swing) - eyeY;
+    const reach = 125 * size * LENS / Math.max(60, z - 90 * size) * scale;
     const cx = offX + X * LENS / z * scale, cy = offY - Y * LENS / z * scale;
     if (cx < -reach || cy < -reach || cx > canvas.width + reach || cy > canvas.height + reach) return;
 
@@ -321,7 +326,7 @@
     };
 
     const haze = Math.max(0, Math.min(0.6, (z - 900) / (LENGTH - 900) * 0.7));
-    const line = Math.max(0.6 * pixel, Math.min(2.2, 640 / z) * scale);
+    const line = Math.max(0.6 * pixel, Math.min(2.8, 640 / z) * scale);
     const eye = [-X, -Y, z];
     const order = o.parts.map(function (p) {
       const m = rotate(p.mid);
@@ -374,6 +379,37 @@
     }
     seen.sort(function (a, b) { return b[0] - a[0]; });
     for (const s of seen) drawObject(s[1], s[0]);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(veil, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // A soft-edged stencil of the text and the menu bar, a quarter of the canvas size.
+  // What lies under it is almost wiped out, so passing objects never fight the words.
+  const veil = document.createElement('canvas');
+
+  function cutVeil() {
+    const box = holder.getBoundingClientRect();
+    const small = 0.25;
+    veil.width = Math.ceil(box.width * small);
+    veil.height = Math.ceil(box.height * small);
+    const v = veil.getContext('2d');
+    const areas = [];
+    hero.querySelectorAll('.hero__label, .hero__title, .hero__sub').forEach(function (el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      // where the text comes to rest, also while it is still sliding into place
+      const slide = new DOMMatrix(getComputedStyle(el).transform).m42;
+      areas.push([r.left - box.left - 24, r.top - box.top - slide - 20, r.width + 48, r.height + 40]);
+    });
+    const nav = document.querySelector('.navbar');
+    if (nav) areas.push([-60, -60, box.width + 120, 64 + nav.offsetHeight]);
+    v.fillStyle = '#000';
+    v.shadowColor = 'rgba(0,0,0,0.94)';
+    v.shadowBlur = 22 * small;
+    v.shadowOffsetX = 5000;          // draw only the blurred shadow, not the shape itself
+    areas.forEach(function (a) { v.fillRect(a[0] * small - 5000, a[1] * small, a[2] * small, a[3] * small); });
   }
 
   function resize() {
@@ -381,11 +417,12 @@
     canvas.width = Math.round(holder.clientWidth * pixel);
     canvas.height = Math.round(holder.clientHeight * pixel);
     ctx.lineJoin = 'round';
-    // same crop as the still: background-size cover, or larger on phones
-    const zoom = parseFloat(getComputedStyle(holder).getPropertyValue('--hero-zoom')) || 1;
-    scale = Math.max(canvas.width / FRAME_W, canvas.height / FRAME_H) * zoom;
-    offX = canvas.width / 2 + (CENTRE_X - FRAME_W / 2) * scale;
-    offY = canvas.height / 2 + (CENTRE_Y - FRAME_H / 2) * scale;
+    // same place and crop as the still: background-size cover, or larger on phones
+    const zoom = parseFloat(getComputedStyle(still).getPropertyValue('--hero-zoom')) || 1;
+    scale = Math.max(still.offsetWidth / FRAME_W, still.offsetHeight / FRAME_H) * zoom * pixel;
+    offX = (still.offsetLeft + still.offsetWidth / 2) * pixel + (CENTRE_X - FRAME_W / 2) * scale;
+    offY = (still.offsetTop + still.offsetHeight / 2) * pixel + (CENTRE_Y - FRAME_H / 2) * scale;
+    cutVeil();
   }
 
   /* ----------------------------------------------------------
@@ -407,7 +444,7 @@
     }
     const o = Math.max(0, openingTime) / OPENING_TIME;
     // starts gently, then a long glide to rest
-    const opening = (1 - Math.pow(1 - o, 4)) * Math.min(1, o * 8);
+    const opening = (1 - Math.pow(1 - o, 2.4)) * Math.min(1, o * 12);
     const scrolled = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
     const aim = opening * OPENING + scrolled * SCROLL_TRIP + swipe;
     const k = 1 - Math.exp(-dt / 170);
