@@ -169,14 +169,17 @@
   padding: var(--space-4);
   z-index: var(--z-overlay);
   opacity: 0;
+  visibility: hidden;   /* keeps the closed menu out of the tab order */
   pointer-events: none;
   transform: translateY(-10px) scale(0.98);
   transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 320ms var(--ease-out);
+              opacity 320ms var(--ease-out),
+              visibility 320ms;
 }
 
 .navbar__mobile-menu.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
 }
@@ -1527,7 +1530,8 @@
               border-color 300ms ease,
               color 200ms ease,
               transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 320ms var(--ease-out);
+              opacity 320ms var(--ease-out),
+              visibility 320ms;
 }
 
 [data-theme="dark"] .navbar__mobile-menu {
@@ -1544,12 +1548,12 @@
   border-color: var(--color-text);
 }
 
-/* Project card image areas */
+/* Project card image areas — stay white so dark logos remain readable */
 [data-theme="dark"] .project-card__img-wrap {
-  background-color: #1A1A1A;
+  background-color: var(--color-white);
 }
 [data-theme="dark"] .project-card__img-logo {
-  background-color: #1A1A1A;
+  background-color: var(--color-white);
 }
 [data-theme="dark"] .project-card__img-placeholder {
   background-color: #1A1A1A;
@@ -1656,4 +1660,109 @@
       #ddd6fe 25%,
       #60a5fa 30%
     );
+}
+
+
+/* ============================================================
+   PROJECT & ARTICLE CONTENT
+   Used by the project pages, post-pdf.html and 404.html
+============================================================ */
+
+.project-module {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.project-module__block p,
+.project-module__block ol,
+.post-body p {
+  max-width: var(--max-width-text);
+}
+
+.project-module__block p + p,
+.project-module__block p + ol,
+.project-module__block ol + p,
+.post-body p + p {
+  margin-top: var(--space-3);
+}
+
+.post-body__heading {
+  font-size: var(--text-h3);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-normal);
+  line-height: var(--leading-snug);
+  text-transform: none;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+/* Links inside running text need more than colour to stand out */
+.project-header p a:not(.back-link),
+.project-module__block a,
+.post-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Diagrams keep a readable size on phones and scroll sideways */
+.diagram-scroll {
+  overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .diagram-scroll img {
+    width: 900px !important;
+    max-width: none !important;
+  }
+}
+
+
+/* ============================================================
+   WRITING LIST
+============================================================ */
+
+.writing-entry__link {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-5) 0;
+  border-top: var(--border);
+  border-bottom: var(--border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.writing-entry + .writing-entry .writing-entry__link {
+  border-top: none;
+}
+
+.writing-entry__title {
+  font-family: var(--font-serif);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-1);
+}
+
+.writing-entry__excerpt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.writing-entry__link:hover .writing-entry__title,
+.writing-entry__link:hover .writing-entry__arrow {
+  color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  .writing-entry__link {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+  }
+
+  .writing-entry__meta {
+    grid-column: 1 / -1;
+  }
 }

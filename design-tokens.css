@@ -205,6 +205,7 @@
   --color-bg-secondary:  #161616;
   --color-text:          #EEEEEE;
   --color-text-muted:    #888888;
+  --color-accent:        #8FA0FF;   /* lighter blue: readable on dark backgrounds */
   --color-link-hover:    #EEEEEE;
 
   /* Border shorthands that hardcode a color */
