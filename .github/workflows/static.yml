@@ -35,6 +35,12 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Leave internal notes out of the published site
         run: rm -rf -- *.md .claude
+      # Browsers keep CSS and JS for hours. A new address per release makes them fetch the new files.
+      - name: Add the release version to stylesheet, script and background links
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#(href|src)=\"(/?[A-Za-z0-9_-]+\.(css|js))\"#\1=\"\2?v=$v\"#g" ./*.html
+          sed -i -E "s#url\(\"(assets/[^\"?]+)\"\)#url(\"\1?v=$v\")#g" ./*.css
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
