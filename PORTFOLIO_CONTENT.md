@@ -156,11 +156,11 @@ The home page shows three cards. The rest sits in the collapsed "More projects" 
 
 ## Writing
 
-Shown on the home page in its own "Articles" section, right after the projects. It has no menu item. Newest article first.
+Shown on the home page in its own dark "Articles" section between Skills and Contact, with a menu item. Newest article first.
 
 ### The PDFs were not what I expected
 **Year:** 2026
-**Excerpt:** What building AIDA taught me about real-world documents.
+**Excerpt:** On building a document intelligence system and discovering that real-world PDFs look nothing like the clean files I tested on first.
 **Page:** post-pdf.html
 
 ---

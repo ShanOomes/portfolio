@@ -96,6 +96,13 @@
   color: var(--color-accent);
 }
 
+/* Keep the links clear of the logo on tablets */
+@media (max-width: 900px) {
+  .navbar__links {
+    gap: var(--space-3);
+  }
+}
+
 .navbar__icons {
   display: flex;
   gap: var(--space-2);
@@ -1855,7 +1862,7 @@
 
 /* ============================================================
    WORK ROWS
-   Used by the collapsed project archive and the articles list
+   Used by the collapsed project archive
 ============================================================ */
 
 .work__more {
@@ -1929,5 +1936,76 @@
 
   .work-row > .caption {
     grid-column: 1 / -1;
+  }
+}
+
+
+/* ============================================================
+   ARTICLES
+   A dark band in both themes, so it reads as its own section
+============================================================ */
+
+.articles {
+  --color-bg:         #111111;
+  --color-text:       #FFFFFF;
+  --color-text-muted: #B3B3B3;
+  --color-border:     #5A5A5A;
+  --border:           var(--border-width) solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .articles {
+  --color-bg: #262626;
+}
+
+.articles__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-6);
+  border: var(--border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.article-card__title {
+  max-width: 18em;
+  margin-top: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.4vw, 44px);
+  letter-spacing: var(--tracking-tight);
+}
+
+.article-card__desc {
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.article-card__link {
+  margin-top: auto;
+  padding-bottom: 4px;
+  border-bottom: var(--border-width) solid currentColor;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.article-card:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .article-card {
+    padding: var(--space-4) var(--space-3);
   }
 }
