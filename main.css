@@ -1698,11 +1698,11 @@
 
 /* ============================================================
    WORK ROWS
-   The article link and the collapsed project archive under the cards
+   Used by the collapsed project archive and the articles list
 ============================================================ */
 
 .work__more {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   border-top: var(--border);
 }
 
@@ -1715,7 +1715,6 @@
   border-bottom: var(--border);
   color: var(--color-text);
   text-decoration: none;
-  scroll-margin-top: calc(var(--navbar-height) + var(--space-3));
 }
 
 .work-row__title,

@@ -156,7 +156,7 @@ The home page shows three cards. The rest sits in the collapsed "More projects" 
 
 ## Writing
 
-No section or menu item of its own while there is only one article. The home page links to it under the project cards. Consider a separate section again from about three articles.
+Shown on the home page in its own "Articles" section, right after the projects. It has no menu item. Newest article first.
 
 ### The PDFs were not what I expected
 **Year:** 2026
