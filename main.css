@@ -805,14 +805,6 @@
 }
 
 @media (max-width: 480px) {
-  .contact__link {
-    grid-template-columns: 22px 1fr;
-    grid-template-rows: auto auto;
-  }
-  .contact__link-value {
-    grid-column: 2;
-  }
-
   .footer__inner {
     align-items: center;
     text-align: center;
@@ -1197,6 +1189,18 @@
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-snug);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .contact__link {
+    grid-template-columns: 22px 1fr;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-4) 0;
+  }
+
+  .contact__link-value {
+    grid-column: 1 / -1;
+  }
 }
 
 

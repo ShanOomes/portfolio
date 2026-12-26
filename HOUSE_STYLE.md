@@ -20,7 +20,8 @@ All values are defined as CSS custom properties in `design-tokens.css`. Never ha
 | `--color-white` | `#FFFFFF` | Primary backgrounds |
 | `--color-off-white` | `#F2F2F2` | Secondary section backgrounds |
 | `--color-black` | `#000000` | Primary text, filled buttons |
-| `--color-near-black` | `#111111` | Borders, dividers |
+| `--color-near-black` | `#111111` | Dark details |
+| `--border-color` | `#D6D6D6` | Borders and dividers (light hairlines) |
 | `--color-muted` | `#555555` | Captions, metadata, dates |
 | `--color-accent` | `#1400FF` | Links, active nav, hover states only |
 | `--color-accent-red` | `#FF2000` | "Open to work" badge — use sparingly |
@@ -28,6 +29,8 @@ All values are defined as CSS custom properties in `design-tokens.css`. Never ha
 **Rule:** The blue accent (`#1400FF`) appears only on interactive elements. Never use it decoratively.
 
 ### Dark mode
+
+Light is the default for every visitor, whatever their system setting. Dark only applies after they choose it with the toggle.
 
 Dark mode is applied via `[data-theme="dark"]` on `<html>`. Override semantic tokens only — never touch the primitive colour values.
 
@@ -74,7 +77,7 @@ Section vertical padding: `--section-padding-y` = `120px`.
 
 **No border-radius. Ever.** All corners are square. This is a hard rule.
 
-Border style: `1px solid var(--color-near-black)`.
+Border style: `var(--border)`, a light hairline.
 
 ---
 
@@ -104,13 +107,13 @@ Border style: `1px solid var(--color-near-black)`.
 Two variants: primary (black fill, white text) and secondary (white fill, black border). Both invert on hover. No rounded corners. Uppercase, tracked.
 
 ### Project cards
-White background, 1px border. Border transitions to black on hover (with `translateY(-2px)` lift). Logo image in a fixed-height image area, then text body below.
+No box. Drawing on top, text below. The first project (`project-card--lead`) takes the full width with the text beside the drawing. The drawing zooms in slightly on hover.
 
 ### Section labels (H2)
 12px, uppercase, tracked, with a full-width bottom border. Never use H2 as a content heading — it is always a section identifier.
 
 ### Nav
-Sticky. Logo left, links absolutely centred, dark mode toggle right. Mobile: hamburger replaces links.
+Sticky frosted glass, clear at the top of the home page. Logo left, links absolutely centred, dark mode toggle right. Mobile: hamburger replaces links. Keep `--navbar-bg` solid enough for 4.5:1 text contrast over the darkest and lightest content.
 
 ---
 
