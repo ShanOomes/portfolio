@@ -1652,6 +1652,36 @@
   margin-bottom: var(--space-3);
 }
 
+.post-table {
+  width: 100%;
+  margin-block: var(--space-4);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-table caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.post-table th,
+.post-table td {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border);
+  font-weight: var(--weight-light);
+  text-align: left;
+}
+
+.post-table thead th {
+  font-weight: var(--weight-regular);
+}
+
+.post-table td:last-child,
+.post-table th:last-child {
+  text-align: right;
+}
+
 /* Links inside running text need more than colour to stand out */
 .project-header p a:not(.back-link),
 .project-module__block a,

@@ -158,6 +158,11 @@ The home page shows three cards. The rest sits in the collapsed "More projects" 
 
 Shown on the home page in its own dark "Articles" section between Skills and Contact, with a menu item. Newest article first.
 
+### Do expansions sell board games, or do hits get expansions?
+**Year:** 2026
+**Excerpt:** Board games with an expansion have about three times as many owners. What our research at JADS can and can't say about why.
+**Page:** post-expansions.html
+
 ### The PDFs were not what I expected
 **Year:** 2026
 **Excerpt:** On building a document intelligence system and discovering that real-world PDFs look nothing like the clean files I tested on first.
