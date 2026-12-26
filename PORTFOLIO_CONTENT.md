@@ -51,6 +51,8 @@ Source-of-truth for all copy on the site. Update here first, then update the HTM
 
 ## CV Modal
 
+The live CV text is in `cv.html`. The panel on the home page loads it from there.
+
 ### Experience
 
 **February 2025 – August 2025 · Stagaire Data Analyse — ABN AMRO Meespierson**

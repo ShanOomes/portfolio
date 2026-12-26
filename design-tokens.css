@@ -241,11 +241,45 @@
 
 
 /* ============================================================
-   GOOGLE FONTS IMPORT
-   Add this to your <head> instead if you prefer link tags.
+   FONTS
+   Served from this site: no extra connection, and no visitor
+   data to Google Fonts. Licences are in assets/fonts.
 ============================================================ */
 
-/* @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap'); */
+@font-face {
+  font-family: 'Playfair Display';
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/playfair-display-latin-400.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 300;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-300.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-400.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 500;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-500.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/ibm-plex-mono-latin-400.woff2) format('woff2');
+}
 
 
 /* ============================================================
