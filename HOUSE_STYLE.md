@@ -123,3 +123,9 @@ Sticky frosted glass, clear at the top of the home page. Logo left, links absolu
 2. Override only in `[data-theme="dark"]` blocks — never duplicate full rule sets.
 3. Buttons invert: in dark mode, primary becomes white fill / black text.
 4. Test every interactive state (hover, focus) in both modes before shipping.
+
+---
+
+## Movement
+
+One moving 3D scene on the whole site: the plant drawing on the home page (`hero-3d.js`). It turns slowly once, then only moves when the visitor scrolls, moves the mouse or swipes. It never runs for visitors with reduced motion turned on, and the still drawing always loads first.
