@@ -4,25 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neighbour Objection Risk Check · Shan Oomes</title>
-  <meta name="description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta name="description" content="JADS team project, from market research to a working web app that estimates how likely neighbours are to object to a planned dormer, built on open Dutch geodata." />
   <meta name="author" content="Shan Oomes" />
   <link rel="canonical" href="https://shanoomes.nl/dormer-risk.html" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta property="og:type"        content="article" />
   <meta property="og:url"         content="https://shanoomes.nl/dormer-risk.html" />
   <meta property="og:title"       content="Neighbour Objection Risk Check · Shan Oomes" />
-  <meta property="og:description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta property="og:description" content="JADS team project, from market research to a working web app that estimates how likely neighbours are to object to a planned dormer, built on open Dutch geodata." />
   <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:title"       content="Neighbour Objection Risk Check · Shan Oomes" />
-  <meta name="twitter:description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta name="twitter:description" content="JADS team project, from market research to a working web app that estimates how likely neighbours are to object to a planned dormer, built on open Dutch geodata." />
   <meta name="twitter:image"       content="https://shanoomes.nl/assets/og-image.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Neighbour Objection Risk Check",
-    "description": "Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score.",
+    "description": "JADS team project, from market research to a working web app that estimates how likely neighbours are to object to a planned dormer, built on open Dutch geodata.",
     "image": "https://shanoomes.nl/assets/og-image.png",
     "author": {
       "@type": "Person",
@@ -133,12 +133,12 @@
       <p class="caption" style="margin-bottom: var(--space-3);">
         <a href="index.html#work" class="back-link">← Work</a>
       </p>
-      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">Master's team project · 2026</p>
+      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">JADS · Semester team project · 2026</p>
       <h1 style="margin-bottom: var(--space-4);">Will the neighbours object to your dormer?</h1>
       <p style="max-width: var(--max-width-text); margin-bottom: var(--space-6);">
-        A working web app that estimates the risk of neighbour objections before a permit is
-        requested. Enter a Dutch address, place a dormer on the roof in 3D, and see who will be
-        looking at it.
+        A semester project that went from market research to a working web app. Enter a Dutch
+        address, place a dormer on the roof in 3D, and see who will be looking at it and how likely
+        they are to object.
       </p>
       <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
         <span class="caption" style="border: var(--border); padding: 6px 12px;">Python</span>
@@ -146,6 +146,8 @@
         <span class="caption" style="border: var(--border); padding: 6px 12px;">GeoPandas</span>
         <span class="caption" style="border: var(--border); padding: 6px 12px;">Three.js</span>
         <span class="caption" style="border: var(--border); padding: 6px 12px;">Streamlit</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Market research</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Customer validation</span>
       </div>
     </div>
   </section>
@@ -181,8 +183,47 @@
             costs and a long delay, and it is hard to see one coming.
           </p>
           <p>
-            In a team of five, we looked for a way to spot that risk early. I built the app and its data
-            pipeline. My teammates led the market research, the interviews and the business case.
+            We worked on this for a semester, in a team of five, as part of my master's at JADS. The
+            assignment was to find a data-driven business opportunity, test it with the market and
+            build something that works. I built the app and its data pipeline, and assessed one of the
+            five opportunities we compared. My teammates led the interviews, the desk research and the
+            business model.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Finding the opportunity</h2>
+          <p>
+            We started with five ideas around building permits, not with an app. Each of us worked out
+            one and rated it on two things: how much potential it had, and how hard it would be to
+            bring to market. We used the Market Opportunity Navigator for this.
+          </p>
+          <p>
+            Predicting neighbour objections was the only idea with high potential and a manageable
+            challenge. We narrowed it to dormers, because they are similar enough to compare and
+            some firms install them every week.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Testing the idea</h2>
+          <p>
+            We wrote down twelve assumptions and tested as many as we could:
+          </p>
+          <ol>
+            <li><strong>Customers.</strong> A written interview with a dormer installer, and phone calls with four permit and drawing agencies.</li>
+            <li><strong>Desk research.</strong> National reports on permits and objections, and the free services that already exist.</li>
+            <li><strong>Court rulings.</strong> Eight cases on dormers and roof extensions, to learn why neighbours object.</li>
+            <li><strong>Business model.</strong> A value proposition canvas, a lean canvas in two versions, and a first estimate of costs and revenue.</li>
+          </ol>
+          <p>
+            The installer told us objections weigh most heavily on its permits. One agency already
+            estimated that risk by hand for every project.
+          </p>
+          <p>
+            Two assumptions turned out to be wrong, and that changed the product. Delays did not come
+            from mistakes in the permit check, and alerts about nearby permits were already free. So
+            we moved to advice before the permit is requested.
           </p>
         </div>
 
@@ -194,9 +235,8 @@
             looked convincing.
           </p>
           <p>
-            So I built a rule-based score instead. We read eight court rulings on dormers and roof
-            extensions to find out why neighbours object. Privacy came up most, then appearance, then
-            size. Those counts set the weights.
+            So I built a rule-based score instead. In the court rulings, privacy came up
+            most, then appearance, then size. Those counts set the weights.
           </p>
         </div>
 
@@ -242,6 +282,11 @@
           <p>
             The score itself has not been tested against real objections yet. That needs past projects
             where the outcome is known, so for now it is a relative risk, not a prediction.
+          </p>
+          <p>
+            The problem is well supported, the business side less so. The person we interviewed said they would pay,
+            per project or by subscription, but nobody has committed to a pilot. Our advice was to run
+            one before building more.
           </p>
         </div>
 

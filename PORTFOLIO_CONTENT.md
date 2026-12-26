@@ -101,7 +101,7 @@ Project: AIDA document intelligence system at Equans.
 
 ### Neighbour Objection Risk Check
 **Tags:** Geospatial · Python · Three.js
-**One-liner:** Web app that shows who can see a planned dormer, and how likely the neighbours are to object.
+**One-liner:** JADS team project, from market research to a working app that shows who can see a planned dormer and how likely they are to object.
 **Page:** dormer-risk.html
 
 ### Plant Phenotyping Pipeline (NPEC)
