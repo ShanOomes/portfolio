@@ -537,6 +537,22 @@
   margin-top: var(--space-6);
 }
 
+/* Objects from the top of the page that land on the project pictures (hero-3d.js) */
+.work { position: relative; overflow-x: clip; }
+
+.work__object {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.work__object[hidden] { display: none; }
+
 /* Project card — block-level anchor */
 .project-card {
   display: block;

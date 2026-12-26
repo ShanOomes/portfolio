@@ -14,6 +14,8 @@
    - one opening flight that slows down and comes to rest
    - scrolling flies on, and so does a sideways swipe
    - the mouse shifts the viewpoint a little
+   Further down, three of the objects come back and land on the
+   picture of the project they belong to (LANDINGS).
    Visitors with reduced motion or data saving keep the still.
    After changing the scene, make new stills (see HOUSE_STYLE.md).
 ============================================================ */
@@ -271,6 +273,7 @@
     tones = {
       light: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-edge'), line: 1, red: red, pale: pale },
       dark: { lit: v('--sv-s-r'), mid: v('--sv-s-w'), dim: v('--sv-s-s'), soft: v('--sv-s-g'), edge: v('--sv-str-edge'), line: 1, red: red, pale: pale },
+      own: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale },   // a light object that has to stand out
       red: { lit: red, mid: rgb('#D91B00'), dim: rgb('#A81500'), soft: rgb('#A81500'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale }
     };
   }
@@ -280,7 +283,8 @@
   ---------------------------------------------------------- */
 
   const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
+  const main = canvas.getContext('2d');
+  let ctx = main;            // where drawObject draws: the hero, or a landing object's own canvas
   let scale = 1, offX = 0, offY = 0, pixel = 1;
   let travel = 0, eyeX = 0, eyeY = 0;
   const LIGHT = [-0.42, 0.76, 0.5];
@@ -304,7 +308,7 @@
     const X = Math.cos(angle) * (o.radius + swing) - eyeX, Y = Math.sin(angle) * (o.radius + swing) - eyeY;
     const reach = 125 * size * LENS / Math.max(60, z - 90 * size) * scale;
     const cx = offX + X * LENS / z * scale, cy = offY - Y * LENS / z * scale;
-    if (cx < -reach || cy < -reach || cx > canvas.width + reach || cy > canvas.height + reach) return;
+    if (cx < -reach || cy < -reach || cx > ctx.canvas.width + reach || cy > ctx.canvas.height + reach) return;
 
     const turn = o.turn + (o.depth - z) / LENGTH * o.spin * 2;
     const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(o.tilt), sp = Math.sin(o.tilt);
@@ -412,6 +416,82 @@
     areas.forEach(function (a) { v.fillRect(a[0] * small - 5000, a[1] * small, a[2] * small, a[3] * small); });
   }
 
+  /* ----------------------------------------------------------
+     LANDINGS
+     An object flies in from beside the screen and settles on the
+     top edge of a project picture. The scroll position drives it.
+     Each has a small canvas of its own that lies in the page, so
+     once it has landed it scrolls along like any picture.
+  ---------------------------------------------------------- */
+
+  // project page, object, tone, height of its foot, then where it comes from (-1 left, 1 right) and how it stands
+  const LANDINGS = [
+    ['aida.html', 'bubble', 'red', -36, 1, 0.16, -0.42],
+    ['move.html', 'container', 'red', -33, -1, 0.3, 0.55],
+    ['dormer-risk.html', 'house', 'own', -46, 1, 0.3, -0.7]
+  ].map(function (l) {
+    const card = document.querySelector('.work .project-card[href="' + l[0] + '"] .project-card__img-wrap');
+    return card && { card: card, object: { parts: make[l[1]](l[2]), angle: 0, radius: 0, spin: 0 }, foot: l[3], side: l[4], tilt: l[5], turn: l[6], at: 0, drawn: -1 };
+  }).filter(Boolean);
+  const work = document.querySelector('.work');
+  const LAND_BOX = 300;      // css pixels of the square canvas around a landing object
+
+  function landingSpots() {
+    LANDINGS.forEach(function (l) {
+      // offsets, not rectangles: the cards slide while they fade in
+      let x = 0, y = 0;
+      for (let el = l.card; el && el !== work; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+      l.big = clamp(l.card.offsetWidth / 760, 0.42, 0.62);
+      l.x = x + l.card.offsetWidth - 92 * l.big - 14;
+      l.y = y;
+      l.canvas.width = l.canvas.height = LAND_BOX * pixel;
+      l.canvas.getContext('2d').lineJoin = 'round';
+      l.drawn = -1;
+    });
+  }
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  // Returns true while one of them is still on its way
+  function land(k) {
+    const base = work.getBoundingClientRect(), high = window.innerHeight, wide = window.innerWidth;
+    let busy = false;
+    LANDINGS.forEach(function (l) {
+      const spot = base.top + l.y;                       // of the picture's top edge on the screen
+      const aim = clamp((1.12 * high - spot) / (0.62 * high), 0, 1);
+      l.at += (aim - l.at) * k;
+      if (Math.abs(aim - l.at) < 0.001) l.at = aim; else busy = true;
+      if (l.at === l.drawn) return;
+      l.drawn = l.at;
+      l.canvas.style.visibility = l.at > 0 ? 'visible' : 'hidden';
+      if (l.at <= 0) return;
+
+      const t = 1 - Math.pow(1 - l.at, 2.2), left = 1 - t;
+      const zoom = l.big * (1 + 0.75 * left);
+      const from = l.side > 0 ? wide - base.left - l.x + 130 : -(l.x + base.left) - 130;
+      const dx = from * left, dy = -(0.34 * high) * Math.sin(Math.PI * Math.min(1, left * 1.05)) * 0.55 + 0.1 * high * left;
+
+      const home = [ctx, scale, offX, offY, eyeX, eyeY];
+      ctx = l.canvas.getContext('2d');
+      ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
+      const z = 800;
+      scale = zoom * pixel * z / LENS;
+      offX = offY = LAND_BOX / 2 * pixel;
+      eyeX = eyeY = 0;
+      l.object.size = 1;
+      l.object.depth = z;
+      l.object.tilt = l.tilt + 0.5 * left;
+      l.object.turn = l.turn + l.side * 4.2 * left;
+      drawObject(l.object, z);
+      ctx = home[0]; scale = home[1]; offX = home[2]; offY = home[3]; eyeX = home[4]; eyeY = home[5];
+
+      // stands with its foot just over the edge
+      const rise = l.foot * l.big * Math.cos(l.tilt) - 9 * l.big;
+      l.canvas.style.transform = 'translate(' + (l.x - LAND_BOX / 2 + dx).toFixed(1) + 'px,' + (l.y - LAND_BOX / 2 + rise + dy).toFixed(1) + 'px)';
+    });
+    return busy;
+  }
+
   function resize() {
     pixel = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(holder.clientWidth * pixel);
@@ -423,6 +503,7 @@
     offX = (still.offsetLeft + still.offsetWidth / 2) * pixel + (CENTRE_X - FRAME_W / 2) * scale;
     offY = (still.offsetTop + still.offsetHeight / 2) * pixel + (CENTRE_Y - FRAME_H / 2) * scale;
     cutVeil();
+    if (work) landingSpots();
   }
 
   /* ----------------------------------------------------------
@@ -430,7 +511,7 @@
   ---------------------------------------------------------- */
 
   let mouseX = 0, mouseY = 0, swipe = 0, swipeSpeed = 0;
-  let openingTime = -300, last = 0, frame = 0, onScreen = false;
+  let openingTime = -300, last = 0, frame = 0, onScreen = false, nearWork = false;
 
   function step(now) {
     frame = 0;
@@ -451,17 +532,25 @@
     travel += (aim - travel) * k;
     eyeX += (mouseX * SHIFT - eyeX) * k * 0.5;
     eyeY += (mouseY * SHIFT - eyeY) * k * 0.5;
-    render();
+    if (onScreen) render();
+    const landing = work && land(k);
+    if (!onScreen) { if (landing) wake(); return; }
     const rest = openingTime === OPENING_TIME && !swipeSpeed && Math.abs(aim - travel) < 0.3 &&
       Math.abs(mouseX * SHIFT - eyeX) + Math.abs(mouseY * SHIFT - eyeY) < 0.2;
-    if (!rest) wake();
+    if (!rest || landing) wake();
   }
 
   function wake() {
-    if (!frame && onScreen && !calm.matches) frame = requestAnimationFrame(step);
+    if (!frame && (onScreen || nearWork) && !calm.matches) frame = requestAnimationFrame(step);
   }
 
   function start() {
+    if (work) LANDINGS.forEach(function (l) {
+      l.canvas = document.createElement('canvas');
+      l.canvas.className = 'work__object';
+      l.canvas.setAttribute('aria-hidden', 'true');
+      work.appendChild(l.canvas);
+    });
     readTones();
     resize();
     render();
@@ -474,10 +563,14 @@
       last = 0;
       wake();
     }).observe(hero);
+    if (work) new IntersectionObserver(function (entries) {
+      nearWork = entries[entries.length - 1].isIntersecting;
+      wake();
+    }, { rootMargin: '40% 0px' }).observe(work);
 
     new ResizeObserver(function () { resize(); render(); }).observe(holder);
 
-    new MutationObserver(function () { readTones(); render(); })
+    new MutationObserver(function () { readTones(); render(); LANDINGS.forEach(function (l) { l.drawn = -1; }); wake(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     window.addEventListener('scroll', wake, { passive: true });
@@ -511,6 +604,7 @@
 
     calm.addEventListener('change', function () {
       holder.classList.toggle('is-3d', !calm.matches);
+      LANDINGS.forEach(function (l) { l.canvas.hidden = calm.matches; });
       wake();
     });
   }
