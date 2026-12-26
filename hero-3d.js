@@ -1,629 +1,522 @@
 /* ============================================================
-   HERO-3D.JS — the flight through the glass bubbles on the home page
-   Plain WebGL 2, no dependencies.
+   HERO-3D.JS — objects flying past at the top of the home page
+   Vanilla JS on a 2D canvas, no dependencies.
 
-   A sculpture of glossy tubes and balls holds three glass bubbles,
-   each with the drawing of a project inside. Scrolling flies the
-   camera along it: up to a bubble, past it, on to the next. The
-   last bubble grows until it fills the screen, and the page goes
-   on from there.
+   Small drawings of things from the projects (documents, a
+   container, a house, a plant, a television ...) sit on a long
+   spiral in the distance. Travelling along it makes them turn,
+   grow large and shoot past the viewer, off the edges of the screen.
+   They fade where they pass behind the text and the menu.
 
-   The still in assets/hero-*.webp shows first and is all that
-   visitors get with reduced motion, data saving or no WebGL 2.
-   The script in the head of index.html decides that before the
-   first paint and sets the class "tour" on <html>.
+   The page first shows assets/hero-*.svg, a still of this scene.
+   Once everything else has loaded the canvas takes over from the
+   same position:
+   - one opening flight that slows down and comes to rest
+   - scrolling flies on, and so does a sideways swipe
+   - the mouse shifts the viewpoint a little
+   Visitors with reduced motion or data saving keep the still.
    After changing the scene, make new stills (see HOUSE_STYLE.md).
 ============================================================ */
 
 (function () {
   'use strict';
 
-  const root = document.documentElement;
   const hero = document.querySelector('.hero');
-  const stage = document.querySelector('.hero__stage');
   const holder = document.querySelector('.hero__drawing');
   const still = document.querySelector('.hero__still');
-  const stops = Array.from(document.querySelectorAll('.hero__stop'));
-  if (!root.classList.contains('tour') || !stage || !holder || !still) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!hero || !holder || !still || calm.matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
 
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', {
-    alpha: true, antialias: true, premultipliedAlpha: true,
-    failIfMajorPerformanceCaveat: !window.testHero, preserveDrawingBuffer: !!window.testHero
+  const FULL = Math.PI * 2;
+  const FRAME_W = 1200, FRAME_H = 1000;   // the still's viewBox; the canvas crops it the same way
+  const CENTRE_X = 640, CENTRE_Y = 480;   // where the spiral comes from
+  const LENS = 760;
+  const LENGTH = 2800;       // depth of the spiral; objects start again at the far end
+  const NEAR = 225;          // closest an object gets; by then it has left the screen
+  const LEAVE = 640;         // from this depth on it also swings outwards
+  const SWING = 1300;        // how far, in frame units, by the time it is nearest
+  const TWIST = 2.6;         // radians the spiral turns over its length
+
+  const OPENING = LENGTH * 2;   // the opening flight goes round twice and ends where it began
+  const OPENING_TIME = 12000;   // ms
+  const SCROLL_TRIP = 3000;  // distance flown while the hero scrolls away
+  const SWIPE_TRIP = 4;      // distance per pixel swiped
+  const SHIFT = 46;          // how far the mouse moves the viewpoint
+
+  /* ----------------------------------------------------------
+     SHAPES
+     An object is a list of convex parts. A part has faces with an
+     outward normal, and a face can carry flat marks (text lines,
+     windows). x is right, y is up, z is towards the viewer.
+  ---------------------------------------------------------- */
+
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+
+  function normal(p) {
+    const a = sub(p[1], p[0]), b = sub(p[2], p[0]);
+    const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const l = Math.hypot(n[0], n[1], n[2]) || 1;
+    return [n[0] / l, n[1] / l, n[2] / l];
+  }
+
+  function part(faces, tone) {
+    const all = faces.flatMap(function (f) { return f.points; });
+    const mid = [0, 1, 2].map(function (i) {
+      return all.reduce(function (s, p) { return s + p[i]; }, 0) / all.length;
+    });
+    faces.forEach(function (f) { f.normal = normal(f.points); f.marks = f.marks || []; });
+    return { faces: faces, tone: tone, mid: mid };
+  }
+
+  // A round part sets smooth to its axis (1 = y, 2 = z), so its curved side gets no lines.
+  // Outline in x and y (counter-clockwise), pushed from z0 to z1. Faces: front, back, then the edges
+  function slab(outline, z0, z1, tone) {
+    const faces = [
+      { points: outline.map(function (p) { return [p[0], p[1], z1]; }) },
+      { points: outline.map(function (p) { return [p[0], p[1], z0]; }).reverse() }
+    ];
+    outline.forEach(function (p, i) {
+      const q = outline[(i + 1) % outline.length];
+      faces.push({ points: [[p[0], p[1], z1], [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1]] });
+    });
+    return part(faces, tone);
+  }
+
+  // Faces of a box: 0 front, 1 back, 2 bottom, 3 right, 4 top, 5 left
+  function box(x, y, z, w, h, d, tone) {
+    return slab([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], z, z + d, tone);
+  }
+
+  function circle(cx, cy, r, n) {
+    return Array.from({ length: n }, function (_, i) {
+      return [cx + r * Math.cos(i / n * FULL), cy + r * Math.sin(i / n * FULL)];
+    });
+  }
+
+  // Turns a part a quarter, so that what faced the viewer faces up
+  function lay(p) {
+    const turn = function (q) { return [q[0], q[2], -q[1]]; };
+    p.faces.forEach(function (f) { f.points = f.points.map(turn); f.normal = turn(f.normal); });
+    p.mid = turn(p.mid);
+    return p;
+  }
+
+  // Marks as rectangles on a box face, in fractions of its width and height from the lower left
+  function mark(p, face, rects, ink) {
+    const f = p.faces[face], q = f.points;
+    // corner that is lower left when looking at the face, and the directions along it
+    const at = { 0: [0, 1, 3], 1: [3, 2, 0], 3: [0, 1, 3], 5: [1, 0, 2], 4: [3, 0, 2] }[face];
+    const o = q[at[0]], u = sub(q[at[1]], o), v = sub(q[at[2]], o);
+    rects.forEach(function (r) {
+      const spot = function (a, b) { return [0, 1, 2].map(function (i) { return o[i] + u[i] * a + v[i] * b; }); };
+      f.marks.push({ ink: ink, points: r.length > 4 || Array.isArray(r[0])
+        ? r.map(function (c) { return spot(c[0], c[1]); })
+        : [spot(r[0], r[1]), spot(r[0] + r[2], r[1]), spot(r[0] + r[2], r[1] + r[3]), spot(r[0], r[1] + r[3])] });
+    });
+    return p;
+  }
+
+  const LINES = [[0.14, 0.76, 0.42, 0.06], [0.14, 0.6, 0.72, 0.045], [0.14, 0.48, 0.72, 0.045], [0.14, 0.36, 0.72, 0.045], [0.14, 0.24, 0.4, 0.045]];
+
+  const make = {
+    documents: function (tone) {
+      const page = function (y, turn, h) {
+        const p = box(-40, y, -52, 80, h, 104, tone);
+        const c = Math.cos(turn), s = Math.sin(turn);
+        const spin = function (q) { return [q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c]; };
+        p.faces.forEach(function (f) { f.points = f.points.map(spin); f.normal = spin(f.normal); });
+        return p;
+      };
+      const top = page(12, -0.1, 14);
+      mark(top, 4, LINES, 'soft');
+      mark(top, 4, [[0.12, 0.465, 0.76, 0.075]], 'red');
+      return [page(-26, 0.06, 18), page(-8, 0.3, 20), top];
+    },
+    bubble: function (tone) {
+      const b = box(-66, -30, -11, 132, 78, 22, tone);
+      const text = [[0.12, 0.68, 0.72, 0.09], [0.12, 0.45, 0.6, 0.09], [0.12, 0.22, 0.38, 0.09]];
+      mark(b, 0, text, 'pale');
+      mark(b, 1, text, 'pale');
+      return [slab([[-42, -58], [-12, -30], [-42, -30]], -10, 10, tone), b];
+    },
+    container: function (tone) {
+      const b = box(-88, -33, -33, 176, 66, 66, tone);
+      const ribs = Array.from({ length: 15 }, function (_, i) { return [0.045 + i * 0.062, 0.12, 0.022, 0.76]; });
+      mark(b, 0, ribs, 'soft');
+      mark(b, 1, ribs, 'soft');
+      mark(b, 3, [[0.1, 0.1, 0.36, 0.8], [0.54, 0.1, 0.36, 0.8]], 'soft');
+      mark(b, 5, [[0.1, 0.1, 0.36, 0.8], [0.54, 0.1, 0.36, 0.8]], 'soft');
+      return [b];
+    },
+    house: function (tone) {
+      // the outline is the gable; the long walls and the roof are its edges
+      const body = slab([[-42, -46], [42, -46], [42, 6], [0, 48], [-42, 6]], -56, 56, tone);
+      mark(body, 3, [[0.1, 0.3, 0.2, 0.42], [0.42, 0, 0.17, 0.68], [0.7, 0.3, 0.2, 0.42]], 'soft');
+      body.faces[0].marks.push({ ink: 'soft', points: [[-13, -20, 56], [13, -20, 56], [13, 6, 56], [-13, 6, 56]] });
+      body.faces[1].marks.push({ ink: 'soft', points: [[13, -20, -56], [-13, -20, -56], [-13, 6, -56], [13, 6, -56]] });
+      const dormer = box(8, 8, -24, 30, 28, 48, 'red');
+      mark(dormer, 3, [[0.12, 0.2, 0.34, 0.6], [0.54, 0.2, 0.34, 0.6]], 'pale');
+      dormer.lift = 26;
+      return [body, dormer];
+    },
+    plant: function (tone) {
+      const a = 25, b = 33, y0 = -54, y1 = -14;
+      const low = [[-a, y0, a], [a, y0, a], [a, y0, -a], [-a, y0, -a]], high = [[-b, y1, b], [b, y1, b], [b, y1, -b], [-b, y1, -b]];
+      const faces = [{ points: high.slice() }, { points: low.slice().reverse() }];
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; faces.push({ points: [low[i], low[j], high[j], high[i]] }); }
+      faces[0].marks = [{ ink: 'soft', points: high.map(function (p) { return [p[0] * 0.8, y1, p[2] * 0.8]; }) }];
+      const parts = [part(faces, tone)];
+      for (let i = 0; i < 8; i++) {
+        const t = i * FULL / 8 + 0.2, L = 62 + (i * 37 % 5) * 4, c = Math.cos(t), s = Math.sin(t);
+        const points = circle(0, 0, 1, 14).map(function (p) {
+          const along = L * (0.55 + 0.45 * p[0]), wide = L * 0.25 * p[1];
+          return [along * c - wide * s, y1 + along * 0.62, along * s + wide * c];
+        });
+        const leaf = part([{ points: points }], tone);
+        leaf.flat = true;
+        leaf.vein = [[0, y1, 0], [0.8 * L * c, y1 + 0.5 * L, 0.8 * L * s]];
+        leaf.lift = 12;
+        parts.push(leaf);
+      }
+      return parts;
+    },
+    television: function (tone) {
+      const set = box(-74, -32, -7, 148, 88, 14, tone);
+      mark(set, 0, [[0.04, 0.07, 0.92, 0.86]], 'soft');
+      mark(set, 0, [[[0.43, 0.33], [0.6, 0.5], [0.43, 0.67]]], 'red');
+      return [box(-32, -52, -16, 64, 6, 32, tone), box(-5, -46, -4, 10, 14, 8, tone), set];
+    },
+    camera: function (tone) {
+      const body = box(-46, -28, -26, 92, 56, 44, tone);
+      const lens = slab(circle(4, 0, 23, 18), 18, 44, tone);
+      lens.faces[0].marks = [{ ink: 'soft', points: circle(4, 0, 16, 18).map(function (p) { return [p[0], p[1], 44]; }) },
+        { ink: 'red', points: circle(4, 0, 6, 12).map(function (p) { return [p[0], p[1], 44]; }) }];
+      lens.smooth = 2;
+      return [body, lens, box(-32, 28, -14, 26, 10, 22, tone)];
+    },
+    chart: function (tone) {
+      const bars = [34, 58, 46, 92].map(function (h, i) { return box(-55 + i * 29, -40, -11, 22, h, 22, i === 3 ? 'red' : tone); });
+      return [box(-66, -48, -24, 132, 8, 48, tone)].concat(bars);
+    },
+    database: function (tone) {
+      return [-46, -14, 18].map(function (y) {
+        const disc = lay(slab(circle(0, 0, 44, 24), y, y + 26, tone));
+        disc.smooth = 1;
+        return disc;
+      });
+    },
+    browser: function (tone) {
+      const w = box(-72, -48, -6, 144, 96, 12, tone);
+      mark(w, 0, [[0, 0.86, 1, 0.14], [0.07, 0.42, 0.4, 0.32], [0.55, 0.66, 0.36, 0.06], [0.55, 0.54, 0.36, 0.06], [0.55, 0.42, 0.22, 0.06], [0.07, 0.12, 0.4, 0.2], [0.55, 0.12, 0.36, 0.2]], 'soft');
+      return [w];
+    },
+    cube: function (tone) { return [box(-10, -10, -10, 20, 20, 20, tone)]; }
+  };
+
+  /* ----------------------------------------------------------
+     WHERE EVERYTHING STARTS
+     name, tone, depth, angle on the spiral, distance from its axis,
+     then the object's own tilt, turn and turning over one trip
+  ---------------------------------------------------------- */
+
+  const CAST = [
+    ['documents',  'light', 470,  5.55, 215, 0.62, -0.5, 1.5],
+    ['container',  'red',   690,  0.62, 215, 0.42, -0.62, 1.7],
+    ['plant',      'dark',  880,  2.62, 235, 0.45, 0.3, 1.9],
+    ['television', 'light', 1010, 4.2,  240, 0.2,  0.55, -1.4],
+    ['house',      'light', 1210, 1.3,  250, 0.42, -0.85, 1.6],
+    ['camera',     'dark',  1370, 5.7,  235, 0.22, -0.6, -1.6],
+    ['chart',      'light', 1560, 3.2,  235, 0.35, 0.5, 1.7],
+    ['database',   'dark',  1740, 0.4,  240, 0.45, 0.2, 1.3],
+    ['bubble',     'red',   1930, 2.1,  215, 0.12, 0.45, -1.2],
+    ['browser',    'light', 2110, 4.7,  235, 0.18, -0.5, 1.5],
+    ['container',  'light', 2290, 1.0,  240, 0.4,  0.7, -1.7],
+    ['plant',      'light', 2460, 3.6,  235, 0.45, 0.1, 1.9],
+    ['documents',  'dark',  2630, 5.9,  235, 0.6,  0.6, -1.5]
+  ].map(function (c) {
+    return { parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4], size: 1.5, tilt: c[5], turn: c[6], spin: c[7] };
   });
 
-  // Without a graphics chip the flight would stutter, so those visitors keep the still.
-  // window.testHero lets the stills script and automated tests run it anyway.
-  function drawnInSoftware() {
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  // Small cubes in between, like loose data points
+  for (let i = 0; i < 46; i++) {
+    const r = (i * 0.618034) % 1, q = (i * 0.754878) % 1, w = (i * 0.569841) % 1;
+    CAST.push({
+      parts: make.cube(i % 9 === 4 ? 'red' : i % 3 === 0 ? 'dark' : 'light'),
+      depth: r * LENGTH, angle: q * FULL, radius: 170 + w * 420, size: 0.35 + w * 0.55,
+      tilt: q * 3, turn: w * 3, spin: 3 + r * 3
+    });
   }
-  if (!gl || (!window.testHero && drawnInSoftware())) { root.classList.remove('tour'); return; }
 
   /* ----------------------------------------------------------
-     SMALL VECTOR HELPERS
+     COLOURS, read from the .street-view tokens in main.css
   ---------------------------------------------------------- */
 
-  const add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
-  const sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
-  const mul = function (a, k) { return [a[0] * k, a[1] * k, a[2] * k]; };
-  const dot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
-  const cross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
-  const size = function (a) { return Math.hypot(a[0], a[1], a[2]); };
-  const unit = function (a) { return mul(a, 1 / (size(a) || 1)); };
-  const lerp = function (a, b, t) { return a + (b - a) * t; };
-  const lerp3 = function (a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; };
-  const clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-  const smooth = function (a, b, v) { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  let tones, paper;
 
-  /* ----------------------------------------------------------
-     THE ROUTE
-     Position s runs from 0 (the whole sculpture) past the
-     bubbles 1, 2 and 3 to 4 (inside the last bubble).
-  ---------------------------------------------------------- */
+  function rgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [n >> 16, (n >> 8) & 255, n & 255];
+  }
 
-  const BUBBLES = [
-    { at: [0.95, 0.62, 0], r: 0.62 },
-    { at: [-1.3, -0.5, -2.3], r: 0.62 },
-    { at: [1.25, -0.95, -4.7], r: 0.62 },
-    { at: [0, 0.45, -7.7], r: 0.85 }
-  ];
-  const VIEW = 2.5;    // distance to a bubble when stopping at it
+  function mix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
 
-  const EYES = [[0.05, 0.35, 8.4], [0.7, 0.72, VIEW], [-1.05, -0.36, -2.3 + VIEW], [1.0, -0.8, -4.7 + VIEW], [0, 0.45, 0]];
-  const AIMS = [[-0.25, -0.1, -1.6], BUBBLES[0].at, BUBBLES[1].at, BUBBLES[2].at, BUBBLES[3].at];
-
-  // How far along the scroll (0 to 1) each position is reached, with slow stretches at the bubbles
-  const PACE = [[0, 0], [0.24, 0.93], [0.34, 1.07], [0.47, 1.94], [0.56, 2.06], [0.69, 2.94], [0.78, 3.06], [0.9, 3.66], [0.98, 4], [1, 4]];
-
-  function pace(u) {
-    let i = 0;
-    while (i < PACE.length - 2 && u > PACE[i + 1][0]) i++;
-    const slope = function (k) {      // keeps the curve from overshooting
-      if (k <= 0 || k >= PACE.length - 1) return k <= 0 ? 1.5 : 0;
-      const a = (PACE[k][1] - PACE[k - 1][1]) / (PACE[k][0] - PACE[k - 1][0]);
-      const b = (PACE[k + 1][1] - PACE[k][1]) / (PACE[k + 1][0] - PACE[k][0]);
-      return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  function readTones() {
+    const css = getComputedStyle(holder);
+    const v = function (name) { return rgb(css.getPropertyValue(name).trim()); };
+    const red = v('--color-accent-red'), pale = rgb('#FFD9D2');
+    paper = v('--color-bg');
+    tones = {
+      light: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-edge'), line: 1, red: red, pale: pale },
+      dark: { lit: v('--sv-s-r'), mid: v('--sv-s-w'), dim: v('--sv-s-s'), soft: v('--sv-s-g'), edge: v('--sv-str-edge'), line: 1, red: red, pale: pale },
+      red: { lit: red, mid: rgb('#D91B00'), dim: rgb('#A81500'), soft: rgb('#A81500'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale }
     };
-    const p = PACE[i], q = PACE[i + 1], h = q[0] - p[0], t = clamp((u - p[0]) / h, 0, 1);
-    const t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * p[1] + (t3 - 2 * t2 + t) * h * slope(i) + (3 * t2 - 2 * t3) * q[1] + (t3 - t2) * h * slope(i + 1);
-  }
-
-  function along(points, s) {
-    const i = Math.min(points.length - 2, Math.floor(s)), t = s - i;
-    const p = [points[Math.max(0, i - 1)], points[i], points[i + 1], points[Math.min(points.length - 1, i + 2)]];
-    return [0, 1, 2].map(function (k) {
-      const m1 = (p[2][k] - p[0][k]) * 0.35, m2 = (p[3][k] - p[1][k]) * 0.35;
-      const t2 = t * t, t3 = t2 * t;
-      return (2 * t3 - 3 * t2 + 1) * p[1][k] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * p[2][k] + (t3 - t2) * m2;
-    });
   }
 
   /* ----------------------------------------------------------
-     THE SCULPTURE: tubes and balls in one mesh
+     DRAWING
   ---------------------------------------------------------- */
 
-  // Places that must stay open: around the camera's route, and between the camera and each bubble
-  const CLEAR = [];
-  EYES[4] = [0, 0.45, -6.4];
-  for (let i = 0; i <= 80; i++) if (i > 6) CLEAR.push([along(EYES, i / 20), 0.6]);
-  for (let b = 0; b < 4; b++) for (let i = 0; i <= 10; i++) {
-    CLEAR.push([lerp3(EYES[b + 1], BUBBLES[b].at, i / 13), 0.46 + 0.38 * i / 10]);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  let scale = 1, offX = 0, offY = 0, pixel = 1;
+  let travel = 0, eyeX = 0, eyeY = 0;
+  const LIGHT = [-0.42, 0.76, 0.5];
+
+  function paint(colour, haze) {
+    const c = haze ? mix(colour, paper, haze) : colour;
+    return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
   }
 
-  function keepClear(p) {
-    let x = p[0], y = p[1];
-    const z = p[2];
-    for (let n = 0; n < 2; n++) for (let i = 0; i < CLEAR.length; i++) {
-      const c = CLEAR[i][0], r = CLEAR[i][1];
-      const dz = (z - c[2]) * 0.8;
-      if (dz > r || dz < -r) continue;
-      const dx = x - c[0], dy = y - c[1], flat = dx * dx + dy * dy, far = flat + dz * dz;
-      if (far >= r * r) continue;
-      const push = ((r - Math.sqrt(far)) * 0.6 + 0.01) / (Math.sqrt(flat) || 1);
-      x += dx * push;
-      y += dy * push;
-    }
-    return [x, y, z];
+  function shade(tone, n) {
+    const b = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
+    return b > 0.3 ? mix(tone.mid, tone.lit, Math.min(1, (b - 0.3) / 0.4)) : mix(tone.dim, tone.mid, Math.max(0, (b + 0.4) / 0.7));
   }
 
-  const mesh = { data: [], index: [], count: 0 };
+  function drawObject(o, z) {
+    const angle = o.angle + (o.depth - z) / LENGTH * TWIST;
+    const born = Math.min(1, (LENGTH - z) / 500);
+    const size = o.size * born * (2 - born);     // grows out of the distance
+    if (size < 0.02) return;
+    const swing = Math.pow(Math.max(0, (LEAVE - z) / (LEAVE - NEAR)), 3) * SWING * z / LENS;
+    const X = Math.cos(angle) * (o.radius + swing) - eyeX, Y = Math.sin(angle) * (o.radius + swing) - eyeY;
+    const reach = 125 * size * LENS / Math.max(60, z - 90 * size) * scale;
+    const cx = offX + X * LENS / z * scale, cy = offY - Y * LENS / z * scale;
+    if (cx < -reach || cy < -reach || cx > canvas.width + reach || cy > canvas.height + reach) return;
 
-  function vertex(p, n, red) {
-    mesh.data.push(p[0], p[1], p[2], n[0], n[1], n[2], red);
-    return mesh.count++;
-  }
-
-  function tube(path, radius, red) {
-    const RING = 20;
-    let up = [0.3, 1, 0.2], before = -1;
-    path.forEach(function (p, i) {
-      const dir = unit(sub(path[Math.min(path.length - 1, i + 1)], path[Math.max(0, i - 1)]));
-      up = unit(sub(up, mul(dir, dot(up, dir))));
-      const side = cross(dir, up);
-      const first = mesh.count;
-      for (let k = 0; k <= RING; k++) {
-        const a = k / RING * Math.PI * 2;
-        const n = add(mul(up, Math.cos(a)), mul(side, Math.sin(a)));
-        vertex(add(p, mul(n, radius)), n, red);
-      }
-      if (before >= 0) for (let k = 0; k < RING; k++) {
-        const a = before + k, b = first + k;
-        mesh.index.push(a, a + 1, b, b, a + 1, b + 1);
-      }
-      before = first;
-    });
-  }
-
-  function ball(at, r, red, rows) {
-    const first = mesh.count, cols = rows * 2;
-    for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
-      const a = i / rows * Math.PI, b = j / cols * Math.PI * 2;
-      const n = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)];
-      vertex(add(at, mul(n, r)), n, red);
-    }
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-      const a = first + i * (cols + 1) + j, b = a + cols + 1;
-      mesh.index.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-  }
-
-  // A tube from one place to another that loops around on the way
-  function wander(from, to, loops, reach, phase, radius, red) {
-    const dir = unit(sub(to, from)), e1 = unit(cross(dir, [0.2, 1, 0.3])), e2 = cross(dir, e1);
-    let path = [];
-    for (let i = 0; i <= 200; i++) {
-      const t = i / 200, a = phase + t * loops * Math.PI * 2;
-      const swell = Math.pow(Math.sin(Math.PI * t), 0.8) * reach * (0.75 + 0.25 * Math.sin(a * 0.37 + phase));
-      let p = lerp3(from, to, t);
-      p = add(p, mul(e1, Math.cos(a) * swell));
-      p = add(p, mul(e2, Math.sin(a) * swell));
-      p = add(p, mul(dir, Math.sin(a * 1.3) * swell * 0.35));
-      path.push(p);
-    }
-    for (let n = 0; n < 60; n++) {    // push it out of the way bit by bit, and smooth out the bends that gives
-      if (n < 45 && n % 3 === 0) path = path.map(function (p, i) { return i > 8 && i < path.length - 9 ? keepClear(p) : p; });
-      path = path.map(function (p, i) {
-        return i && i < path.length - 1 ? add(mul(p, 0.5), mul(add(path[i - 1], path[i + 1]), 0.25)) : p;
+    const turn = o.turn + (o.depth - z) / LENGTH * o.spin * 2;
+    const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(o.tilt), sp = Math.sin(o.tilt);
+    const rotate = function (p) {
+      const x = p[0] * ct + p[2] * st, w = -p[0] * st + p[2] * ct;
+      return [x, p[1] * cp - w * sp, p[1] * sp + w * cp];
+    };
+    const place = function (p) {
+      const r = rotate(p), k = LENS / Math.max(20, z - r[2] * size) * scale;
+      return [offX + (X + r[0] * size) * k, offY - (Y + r[1] * size) * k];
+    };
+    const trace = function (points) {
+      ctx.beginPath();
+      points.forEach(function (p, i) {
+        const s = place(p);
+        if (i) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]);
       });
-    }
-    // twice the points, on a curve through the ones there are, so close-ups stay round
-    const fine = [];
-    path.forEach(function (p, i) {
-      fine.push(p);
-      if (i === path.length - 1) return;
-      const a = path[Math.max(0, i - 1)], q = path[i + 1], b = path[Math.min(path.length - 1, i + 2)];
-      fine.push(sub(mul(add(p, q), 0.5625), mul(add(a, b), 0.0625)));
-    });
-    tube(fine, radius, red);
-    return path;
-  }
+      ctx.closePath();
+    };
 
-  function buildSculpture() {
-    const b = BUBBLES.map(function (q) { return q.at; });
-    const behind = function (i, x, y) { return add(b[i], [x, y, -0.45]); };
-    const paths = [
-      wander(behind(0, 0, -0.2), behind(1, 0.1, 0.2), 2.2, 1.15, 0.4, 0.085, 0),
-      wander(behind(1, 0, 0), behind(2, -0.1, 0.2), 2.4, 1.2, 2.2, 0.085, 0),
-      wander(behind(2, 0, 0.1), behind(3, 0.2, 0), 1.8, 1.25, 4.1, 0.09, 0),
-      wander(behind(0, -0.2, 0.1), [-2.5, 1.4, -0.9], 2.6, 0.95, 1.2, 0.07, 0),
-      wander([-2.5, 1.4, -0.9], behind(1, -0.2, -0.1), 1.6, 0.8, 5.2, 0.07, 0),
-      wander(behind(0, 0.2, 0), [2.3, -1.5, -1.5], 1.7, 0.85, 3.4, 0.075, 1),
-      wander([2.3, -1.5, -1.5], [-0.6, -2.1, -2.9], 2.3, 0.7, 0.9, 0.07, 0),
-      wander([-0.6, -2.1, -2.9], behind(2, 0, -0.2), 1.5, 0.75, 2.7, 0.07, 0),
-      wander([1.7, 1.9, -2.6], behind(3, 0.1, 0.3), 2.7, 1.05, 1.9, 0.08, 0),
-      wander([-2.3, -1.4, -4.8], behind(3, -0.3, 0), 1.9, 0.9, 0.3, 0.08, 1)
-    ];
-    // balls threaded on the tubes, and at the loose ends
-    [[0, 0.3, 0.2, 0], [0, 0.66, 0.15, 1], [1, 0.36, 0.23, 0], [1, 0.72, 0.16, 0], [2, 0.3, 0.2, 1], [2, 0.62, 0.26, 0],
-      [3, 0.42, 0.17, 0], [3, 1, 0.34, 0], [4, 0.5, 0.14, 1], [5, 0.5, 0.16, 0], [5, 1, 0.36, 0], [6, 0.45, 0.2, 0],
-      [6, 1, 0.3, 1], [7, 0.5, 0.15, 0], [8, 0, 0.36, 0], [8, 0.45, 0.2, 0], [9, 0, 0.32, 0], [9, 0.5, 0.18, 0]
-    ].forEach(function (q) {
-      ball(paths[q[0]][Math.round(q[1] * 200)], q[2], q[3], 20);
-    });
-    // loose drops
-    for (let i = 0; i < 26; i++) {
-      const p = [((i * 0.618) % 1 - 0.5) * 6.4, ((i * 0.755 + 0.3) % 1 - 0.5) * 5, 1.2 - (i * 0.57 % 1) * 9];
-      ball(keepClear(p), 0.035 + (i * 0.37 % 1) * 0.06, i % 6 === 2 ? 1 : 0, 10);
-    }
-  }
+    const haze = Math.max(0, Math.min(0.6, (z - 900) / (LENGTH - 900) * 0.7));
+    const line = Math.max(0.6 * pixel, Math.min(2.8, 640 / z) * scale);
+    const eye = [-X, -Y, z];
+    const order = o.parts.map(function (p) {
+      const m = rotate(p.mid);
+      // nearest part last; "lift" settles parts that rest on another one
+      return { part: p, near: m[2] + (p.lift ? rotate([0, p.lift, 0])[2] : 0) };
+    }).sort(function (a, b) { return a.near - b.near; });
 
-  /* ----------------------------------------------------------
-     SHADERS
-  ---------------------------------------------------------- */
-
-  const VERTEX = `#version 300 es
-    layout(location=0) in vec3 aAt; layout(location=1) in vec3 aNormal; layout(location=2) in float aRed;
-    uniform mat4 uCamera; uniform vec3 uPlace; uniform float uSize;
-    out vec3 vAt; out vec3 vNormal; out float vRed;
-    void main() {
-      vAt = aAt * uSize + uPlace; vNormal = aNormal; vRed = aRed;
-      gl_Position = uCamera * vec4(vAt, 1.0);
-    }`;
-
-  // The room that the glossy surfaces reflect: a few bright windows and lamps
-  const ROOM = `#version 300 es
-    precision highp float;
-    in vec3 vAt; in vec3 vNormal; in float vRed;
-    uniform vec3 uEye, uPaper; uniform float uDark;
-    out vec4 colour;
-    float lamp(vec3 d, vec3 c, vec2 s, float soft) {
-      c = normalize(c); float t = dot(d, c); if (t <= 0.02) return 0.0;
-      vec3 u = normalize(cross(vec3(0.0, 1.0, 0.1), c)), w = cross(c, u), p = d / t - c;
-      vec2 q = abs(vec2(dot(p, u), dot(p, w))) - s;
-      return smoothstep(soft, -soft, max(q.x, q.y));
-    }
-    float room(vec3 d) {
-      float l = 0.03 + 0.17 * smoothstep(-0.3, 1.0, d.y) + 0.10 * smoothstep(0.1, -0.9, d.y);
-      l += 1.0 * lamp(d, vec3(-0.6, 0.9, 0.7), vec2(0.34, 0.24), 0.05);
-      l += 0.9 * lamp(d, vec3(1.0, 0.35, 0.5), vec2(0.09, 0.7), 0.06);
-      l += 0.5 * lamp(d, vec3(-1.0, -0.1, 0.25), vec2(0.06, 0.6), 0.1);
-      l += 0.6 * lamp(d, vec3(0.2, 0.6, -1.0), vec2(0.8, 0.1), 0.12);
-      l += 0.4 * lamp(d, vec3(0.1, -1.0, 0.5), vec2(0.5, 0.08), 0.2);
-      return l;
-    }
-    float haze() { return 0.62 * smoothstep(5.0, 17.0, distance(vAt, uEye)); }
-  `;
-
-  const GLOSS = ROOM + `
-    void main() {
-      vec3 n = normalize(vNormal), v = normalize(uEye - vAt);
-      float edge = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-      float l = room(reflect(-v, n));
-      vec3 metal = vec3(l * (0.85 + 0.6 * uDark) + 0.16 * uDark) + mix(vec3(0.30), vec3(0.5), uDark) * edge;
-      float lit = 0.55 + 0.45 * dot(n, normalize(vec3(-0.4, 0.8, 0.5)));
-      vec3 red = vec3(1.0, 0.075, 0.0) * (0.28 + 0.72 * lit) + vec3(0.62) * smoothstep(0.25, 1.1, l) + 0.18 * edge;
-      vec3 c = mix(metal, red, vRed);
-      colour = vec4(mix(min(c, 1.0), uPaper, haze()), 1.0);
-    }`;
-
-  const GLASS = ROOM + `
-    uniform sampler2D uPicture; uniform float uShown, uSwallow; uniform vec3 uPlace; uniform float uSize;
-    uniform vec4 uDisc;     // the last bubble on screen: centre and radius in pixels, and its radius at the end
-    uniform vec2 uScreen;
-    void main() {
-      vec3 n = normalize(vNormal), v = normalize(uEye - vAt);
-      vec3 to = uPlace - uEye; float far = length(to); to /= far;
-      vec3 side = normalize(cross(to, vec3(0.0, 1.0, 0.0))), up = cross(side, to);
-      vec2 p = vec2(dot(n, side), dot(n, up)) / sqrt(max(0.05, 1.0 - uSize * uSize / (far * far)));
-      float r = min(1.0, length(p));
-      vec3 inside;
-      if (uDisc.z > 0.0) {
-        // the way through: what is inside bends like in a lens and straightens out as it fills the screen
-        vec2 q = (gl_FragCoord.xy - uDisc.xy) / uDisc.z;
-        float k = length(q), calm = 1.0 - uSwallow;
-        q *= 1.0 + calm * (0.55 * pow(k, 4.0) - 0.18);
-        q += calm * 0.035 * vec2(sin(q.y * 19.0 + k * 9.0), sin(q.x * 15.0 - k * 7.0)) * smoothstep(0.0, 0.8, k);
-        vec2 at = 0.5 + q * uDisc.w / uScreen;
-        inside = texture(uPicture, vec2(at.x, 1.0 - at.y)).rgb;
-      } else {
-        // the picture hangs in the ball, larger in the middle and bent at the rim
-        vec2 at = p * (0.70 + 0.30 * r * r * r);
-        inside = texture(uPicture, vec2(0.5 + at.x * 0.40, 0.5 - at.y * 0.533)).rgb;
+    for (const item of order) {
+      const p = item.part, tone = tones[p.tone];
+      const edge = paint(tone.edge, haze);
+      for (const f of p.faces) {
+        let n = rotate(f.normal);
+        const c = rotate(f.points[0]);
+        const facing = n[0] * (eye[0] - c[0] * size) + n[1] * (eye[1] - c[1] * size) + n[2] * (eye[2] - c[2] * size);
+        if (facing <= 0) {
+          if (!p.flat) continue;
+          n = [-n[0], -n[1], -n[2]];
+        }
+        const fill = paint(shade(tone, n), haze);
+        trace(f.points);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = p.smooth && Math.abs(f.normal[p.smooth]) < 0.5 ? fill : edge;
+        ctx.lineWidth = line * tone.line;
+        ctx.stroke();
+        if (z < 1900) for (const m of f.marks) {
+          trace(m.points);
+          ctx.fillStyle = paint(tone[m.ink], haze);
+          ctx.fill();
+        }
       }
-      inside = mix(vec3(0.05), inside, uShown);
-      float edge = 1.0 - max(dot(n, v), 0.0);
-      float open = 1.0 - uSwallow;
-      vec3 c = inside * mix(1.0, 0.16, open * smoothstep(0.62, 1.0, edge));
-      float l = room(reflect(-v, n));
-      c += open * vec3(smoothstep(0.2, 1.1, l) * (0.35 + 0.6 * edge));
-      c = mix(c, vec3(0.75), open * 0.55 * smoothstep(0.86, 1.0, edge));
-      colour = vec4(mix(min(c, 1.0), uPaper, uDisc.z > 0.0 ? 0.0 : haze()), 1.0);
-    }`;
-
-  function program(fragment) {
-    const p = gl.createProgram();
-    [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]].forEach(function (s) {
-      const sh = gl.createShader(s[0]);
-      gl.shaderSource(sh, s[1]);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(p, sh);
-    });
-    gl.linkProgram(p);
-    const at = {};
-    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-      const name = gl.getActiveUniform(p, i).name;
-      at[name] = gl.getUniformLocation(p, name);
+      if (p.vein) {
+        const a = place(p.vein[0]), b = place(p.vein[1]);
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = line * 0.7;
+        ctx.stroke();
+      }
     }
-    return { id: p, at: at };
   }
 
-  function upload(data, index) {
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(index), gl.STATIC_DRAW);
-    [[3, 0], [3, 12], [1, 24]].forEach(function (a, i) {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, a[0], gl.FLOAT, false, 28, a[1]);
-    });
-    return { vao: vao, count: index.length };
-  }
-
-  /* ----------------------------------------------------------
-     PICTURES IN THE BUBBLES
-  ---------------------------------------------------------- */
-
-  const pictures = [0, 1, 2, 3].map(function () { return { id: null, shown: 0, ready: false }; });
-
-  function setPicture(i, source) {
-    const p = pictures[i];
-    if (!p.id) p.id = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, p.id);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    p.ready = true;
-  }
-
-  function loadPictures() {
-    return Promise.all(stops.map(function (a, i) {
-      const img = new Image();
-      img.src = a.dataset.picture;
-      return img.decode().then(function () {
-        const c = document.createElement('canvas');
-        c.width = 1024;
-        c.height = 768;
-        c.getContext('2d').drawImage(img, 0, 0, 1024, 768);
-        setPicture(i, c);
-        wake();
-      }).catch(function () { /* the bubble stays dark glass */ });
-    }));
-  }
-
-  // Inside the last bubble: the opposite of the page colour, loose points and the next title
-  function drawInside() {
-    const c = document.createElement('canvas');
-    c.width = canvas.width;
-    c.height = canvas.height;
-    const x = c.getContext('2d'), w = c.width, h = c.height;
-    x.fillStyle = dark ? '#F2F2F2' : '#0B0B0B';
-    x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 150; i++) {
-      x.fillStyle = i % 11 === 3 ? '#FF2000' : dark ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.4)';
-      const s = (0.7 + (i * 0.37 % 1) * 1.6) * pixel;
-      x.fillRect((0.03 + 0.94 * (i * 0.618034 % 1)) * w, (0.03 + 0.94 * (i * 0.754878 % 1)) * h, s, s);
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const seen = [];
+    for (const o of CAST) {
+      const z = (((o.depth - travel) % LENGTH) + LENGTH) % LENGTH;
+      if (z > NEAR) seen.push([z, o]);
     }
-    const type = clamp(w / pixel * 0.1, 42, 104) * pixel;
-    x.fillStyle = dark ? '#000' : '#FFF';
-    x.font = '400 ' + type + 'px ' + getComputedStyle(root).getPropertyValue('--font-serif');
-    if ('letterSpacing' in x) x.letterSpacing = -0.03 * type + 'px';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(stage.dataset.next, w / 2, h / 2);
-    setPicture(3, c);
-    pictures[3].shown = 1;
+    seen.sort(function (a, b) { return b[0] - a[0]; });
+    for (const s of seen) drawObject(s[1], s[0]);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(veil, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  /* ----------------------------------------------------------
-     VIEW
-  ---------------------------------------------------------- */
+  // A soft-edged stencil of the text and the menu bar, a quarter of the canvas size.
+  // What lies under it is almost wiped out, so passing objects never fight the words.
+  const veil = document.createElement('canvas');
 
-  let W = 1, H = 1, pixel = 1, dark = false, paper = [1, 1, 1];
-  let rest = {}, near = {};
-
-  function readTheme() {
-    dark = root.getAttribute('data-theme') === 'dark';
-    paper = dark ? [15 / 255, 15 / 255, 15 / 255] : [1, 1, 1];
+  function cutVeil() {
+    const box = holder.getBoundingClientRect();
+    const small = 0.25;
+    veil.width = Math.ceil(box.width * small);
+    veil.height = Math.ceil(box.height * small);
+    const v = veil.getContext('2d');
+    const areas = [];
+    hero.querySelectorAll('.hero__label, .hero__title, .hero__sub').forEach(function (el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      // where the text comes to rest, also while it is still sliding into place
+      const slide = new DOMMatrix(getComputedStyle(el).transform).m42;
+      areas.push([r.left - box.left - 24, r.top - box.top - slide - 20, r.width + 48, r.height + 40]);
+    });
+    const nav = document.querySelector('.navbar');
+    if (nav) areas.push([-60, -60, box.width + 120, 64 + nav.offsetHeight]);
+    v.fillStyle = '#000';
+    v.shadowColor = 'rgba(0,0,0,0.94)';
+    v.shadowBlur = 22 * small;
+    v.shadowOffsetX = 5000;          // draw only the blurred shadow, not the shape itself
+    areas.forEach(function (a) { v.fillRect(a[0] * small - 5000, a[1] * small, a[2] * small, a[3] * small); });
   }
 
   function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    pixel = Math.min(window.devicePixelRatio || 1, w < 800 ? 2 : 1.5);
-    W = canvas.width = Math.round(w * pixel);
-    H = canvas.height = Math.round(h * pixel);
-    gl.viewport(0, 0, W, H);
-    // at rest the sculpture sits where the still is (1200 x 1000, background-size cover)
+    pixel = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(holder.clientWidth * pixel);
+    canvas.height = Math.round(holder.clientHeight * pixel);
+    ctx.lineJoin = 'round';
+    // same place and crop as the still: background-size cover, or larger on phones
     const zoom = parseFloat(getComputedStyle(still).getPropertyValue('--hero-zoom')) || 1;
-    const k = Math.max(still.offsetWidth / 1200, still.offsetHeight / 1000) * zoom * pixel;
-    rest = { x: (still.offsetLeft + still.offsetWidth / 2) * pixel, y: (still.offsetTop + still.offsetHeight / 2) * pixel, scale: 1330 * k };
-    // at a bubble it is centred, a little high on phones to leave room for the caption
-    const r = Math.min(W * 0.41, H * 0.3);
-    near = { x: W / 2, y: H * (w < 800 ? 0.43 : 0.48), scale: r * VIEW / 0.62 };
-    drawInside();
-  }
-
-  let s = 0, turn = 0, tip = 0;
-
-  function render() {
-    const last = BUBBLES[3], end = smooth(3.15, 4, s);
-    const m = smooth(0, 0.9, s);
-    const scale = lerp(rest.scale, near.scale, m);
-    const cx = lerp(rest.x, near.x, m), cy = lerp(lerp(rest.y, near.y, m), H / 2, end);
-
-    // where the camera has to be for the last bubble to cover every corner
-    const cover = Math.hypot(W, H) / 2 * 1.1;
-    const stopAt = last.r / Math.sin(Math.atan(cover / scale));
-    EYES[4] = add(last.at, [0, 0, stopAt]);
-
-    const aim = along(AIMS, s);
-    let eye = sub(along(EYES, s), aim);
-    const loose = lerp(1, 0.3, m) * (1 - end);
-    const a = turn * loose, b = tip * loose;
-    eye = [eye[0] * Math.cos(a) + eye[2] * Math.sin(a), eye[1], eye[2] * Math.cos(a) - eye[0] * Math.sin(a)];
-    eye = add(aim, [eye[0], eye[1] + eye[2] * Math.sin(b), eye[2] * Math.cos(b)]);
-
-    const z = unit(sub(eye, aim)), x = unit(cross([0, 1, 0], z)), y = cross(z, x);
-    const N = 0.06, F = 40, px = 2 * scale / W, py = 2 * scale / H, ox = 1 - 2 * cx / W, oy = 2 * cy / H - 1;
-    const row = function (v, k) { return [v[0], v[1], v[2], k]; };
-    const vx = row(x, -dot(x, eye)), vy = row(y, -dot(y, eye)), vz = row(z, -dot(z, eye));
-    const matrix = new Float32Array(16);
-    for (let i = 0; i < 4; i++) {
-      matrix[i * 4] = px * vx[i] + ox * vz[i];
-      matrix[i * 4 + 1] = py * vy[i] + oy * vz[i];
-      matrix[i * 4 + 2] = (F + N) / (N - F) * vz[i] + (i === 3 ? 2 * F * N / (N - F) : 0);
-      matrix[i * 4 + 3] = -vz[i];
-    }
-
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    [gloss, glass].forEach(function (p) {
-      gl.useProgram(p.id);
-      gl.uniformMatrix4fv(p.at.uCamera, false, matrix);
-      gl.uniform3fv(p.at.uEye, eye);
-      gl.uniform3fv(p.at.uPaper, paper);
-      gl.uniform1f(p.at.uDark, dark ? 1 : 0);
-    });
-
-    gl.bindVertexArray(sphere.vao);
-    BUBBLES.forEach(function (q, i) {
-      gl.uniform3fv(glass.at.uPlace, q.at);
-      gl.uniform1f(glass.at.uSize, q.r);
-      gl.uniform1f(glass.at.uShown, pictures[i].shown);
-      gl.uniform2f(glass.at.uScreen, W, H);
-      if (i === 3) {
-        const to = sub(q.at, eye), depth = -dot(to, z), d = size(to);
-        const mid = [cx + dot(to, x) / depth * scale, H - cy + dot(to, y) / depth * scale];
-        const radius = Math.tan(Math.asin(Math.min(0.999, q.r / d))) * scale;
-        gl.uniform4f(glass.at.uDisc, mid[0], mid[1], radius, cover);
-        gl.uniform1f(glass.at.uSwallow, smooth(0.45, 0.93, radius / cover));
-      } else {
-        gl.uniform4f(glass.at.uDisc, 0, 0, 0, 0);
-        gl.uniform1f(glass.at.uSwallow, 0);
-      }
-      if (pictures[i].id) gl.bindTexture(gl.TEXTURE_2D, pictures[i].id);
-      gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_INT, 0);
-    });
-
-    gl.useProgram(gloss.id);
-    gl.uniform3f(gloss.at.uPlace, 0, 0, 0);
-    gl.uniform1f(gloss.at.uSize, 1);
-    gl.bindVertexArray(sculpture.vao);
-    gl.drawElements(gl.TRIANGLES, sculpture.count, gl.UNSIGNED_INT, 0);
+    scale = Math.max(still.offsetWidth / FRAME_W, still.offsetHeight / FRAME_H) * zoom * pixel;
+    offX = (still.offsetLeft + still.offsetWidth / 2) * pixel + (CENTRE_X - FRAME_W / 2) * scale;
+    offY = (still.offsetTop + still.offsetHeight / 2) * pixel + (CENTRE_Y - FRAME_H / 2) * scale;
+    cutVeil();
   }
 
   /* ----------------------------------------------------------
      MOVEMENT
   ---------------------------------------------------------- */
 
-  const OPENING = 6500;    // ms: the sculpture sways once and comes to rest
-  let opening = 0, last = 0, frame = 0, onScreen = false, active = -1;
-  let mouseX = 0, mouseY = 0, drag = 0, dragging = false;
-
-  function progress() {
-    const box = hero.getBoundingClientRect();
-    return clamp(-box.top / Math.max(1, box.height - stage.offsetHeight), 0, 1);
-  }
+  let mouseX = 0, mouseY = 0, swipe = 0, swipeSpeed = 0;
+  let openingTime = -300, last = 0, frame = 0, onScreen = false;
 
   function step(now) {
     frame = 0;
     const dt = Math.min(50, now - last || 16);
     last = now;
-    opening = Math.min(OPENING, opening + dt);
-    const o = opening / OPENING;
-    const sway = Math.sin(o * Math.PI * 2) * 0.55 * (1 - o);
-    if (!dragging) drag *= Math.exp(-dt / 700);
-    const want = [pace(progress()), sway + mouseX * 0.22 + drag, mouseY * 0.14];
-    const k = 1 - Math.exp(-dt / 110);
-    let moving = Math.abs(want[0] - s) + Math.abs(want[1] - turn) + Math.abs(want[2] - tip) > 0.0006;
-    s += (want[0] - s) * k;
-    turn += (want[1] - turn) * k;
-    tip += (want[2] - tip) * k;
-    pictures.forEach(function (p) {
-      if (p.ready && p.shown < 1) { p.shown = Math.min(1, p.shown + dt / 500); moving = true; }
-    });
-    render();
-    const at = Math.round(s), on = at >= 1 && at <= 3 && Math.abs(s - at) < 0.2 ? at - 1 : -1;
-    if (on !== active) {
-      active = on;
-      stops.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
+    openingTime = Math.min(OPENING_TIME, openingTime + dt);
+    if (swipeSpeed) {
+      swipe += swipeSpeed * dt;
+      swipeSpeed *= Math.exp(-dt / 600);
+      if (Math.abs(swipeSpeed) < 0.01) swipeSpeed = 0;
     }
-    if (moving || opening < OPENING || Math.abs(drag) > 0.001) wake();
+    const o = Math.max(0, openingTime) / OPENING_TIME;
+    // starts gently, then a long glide to rest
+    const opening = (1 - Math.pow(1 - o, 2.4)) * Math.min(1, o * 12);
+    const scrolled = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+    const aim = opening * OPENING + scrolled * SCROLL_TRIP + swipe;
+    const k = 1 - Math.exp(-dt / 170);
+    travel += (aim - travel) * k;
+    eyeX += (mouseX * SHIFT - eyeX) * k * 0.5;
+    eyeY += (mouseY * SHIFT - eyeY) * k * 0.5;
+    render();
+    const rest = openingTime === OPENING_TIME && !swipeSpeed && Math.abs(aim - travel) < 0.3 &&
+      Math.abs(mouseX * SHIFT - eyeX) + Math.abs(mouseY * SHIFT - eyeY) < 0.2;
+    if (!rest) wake();
   }
 
   function wake() {
-    if (!frame && onScreen) frame = requestAnimationFrame(step);
+    if (!frame && onScreen && !calm.matches) frame = requestAnimationFrame(step);
   }
 
-  let gloss, glass, sculpture, sphere;
-
   function start() {
-    try {
-      gloss = program(GLOSS);
-      glass = program(GLASS);
-    } catch (e) {
-      root.classList.remove('tour');
-      return;
-    }
-    buildSculpture();
-    sculpture = upload(mesh.data, mesh.index);
-    mesh.data = []; mesh.index = []; mesh.count = 0;
-    ball([0, 0, 0], 1, 0, 48);
-    sphere = upload(mesh.data, mesh.index);
-    gl.enable(gl.DEPTH_TEST);
-
-    readTheme();
+    readTones();
     resize();
-    s = pace(progress());
+    render();
     canvas.className = 'hero__canvas';
     holder.appendChild(canvas);
-    loadPictures().then(function () {
-      pictures.forEach(function (p) { if (p.ready) p.shown = 1; });
-      render();
-      holder.classList.add('is-3d');
-      new IntersectionObserver(function (entries) {
-        onScreen = entries[entries.length - 1].isIntersecting;
-        last = 0;
-        wake();
-      }).observe(hero);
-    });
+    holder.classList.add('is-3d');
 
-    new ResizeObserver(function () { resize(); render(); }).observe(stage);
-    new MutationObserver(function () { readTheme(); drawInside(); render(); })
-      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      last = 0;
+      wake();
+    }).observe(hero);
+
+    new ResizeObserver(function () { resize(); render(); }).observe(holder);
+
+    new MutationObserver(function () { readTones(); render(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
     window.addEventListener('scroll', wake, { passive: true });
 
-    let fromX = null;
+    let touchX = null, touchTime = 0;
     hero.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' && e.isPrimary) fromX = e.clientX;
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      touchX = e.clientX;
+      touchTime = e.timeStamp;
+      swipeSpeed = 0;
     });
     hero.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'mouse') {
-        mouseX = 1 - 2 * e.clientX / window.innerWidth;
-        mouseY = 2 * e.clientY / window.innerHeight - 1;
+        const r = hero.getBoundingClientRect();
+        mouseX = 2 * (e.clientX - r.left) / r.width - 1;
+        mouseY = 1 - 2 * (e.clientY - r.top) / r.height;
       } else {
-        if (fromX === null || !e.isPrimary) return;
-        dragging = true;
-        drag = clamp(drag - (e.clientX - fromX) * 0.006, -1.4, 1.4);
-        fromX = e.clientX;
+        if (touchX === null || !e.isPrimary) return;
+        const moved = (touchX - e.clientX) * SWIPE_TRIP;   // swipe left to fly on, right to fly back
+        swipe += moved;
+        swipeSpeed = moved / Math.max(8, e.timeStamp - touchTime);
+        touchX = e.clientX;
+        touchTime = e.timeStamp;
       }
       wake();
     });
-    const release = function () { fromX = null; dragging = false; wake(); };
+    hero.addEventListener('pointerleave', function () { mouseX = mouseY = 0; wake(); });
+    const release = function () { touchX = null; };
     hero.addEventListener('pointerup', release);
     hero.addEventListener('pointercancel', release);
-    hero.addEventListener('pointerleave', function () { mouseX = mouseY = 0; wake(); });
 
-    // a click on the bubble opens the same page as its caption
-    stage.addEventListener('click', function (e) {
-      if (active < 0 || e.target.closest('a')) return;
-      const box = canvas.getBoundingClientRect();
-      const far = Math.hypot(e.clientX - box.left - near.x / pixel, e.clientY - box.top - near.y / pixel);
-      if (far < near.scale * 0.62 / VIEW / pixel) stops[active].click();
-    });
-
-    canvas.addEventListener('webglcontextlost', function () {
-      onScreen = false;
-      holder.classList.remove('is-3d');
-    });
-
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (e) {
-      if (!e.matches) return;
-      onScreen = false;
-      holder.classList.remove('is-3d');
-      root.classList.remove('tour');
+    calm.addEventListener('change', function () {
+      holder.classList.toggle('is-3d', !calm.matches);
+      wake();
     });
   }
 
   function whenIdle() {
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
     else setTimeout(start, 200);
   }
 

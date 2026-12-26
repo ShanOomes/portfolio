@@ -128,8 +128,6 @@ Sticky frosted glass, clear at the top of the home page. Logo left, links absolu
 
 ## Movement
 
-One moving 3D scene on the whole site: the flight at the top of the home page (`hero-3d.js`). Scrolling flies along a sculpture of glossy black and red tubes, past three glass bubbles with the project drawings inside, into a last bubble that fills the screen and leads to the work list. The visitor's scroll drives it; it does not move by itself after the first few seconds.
+One moving 3D scene on the whole site: the objects flying past at the top of the home page (`hero-3d.js`). It makes one opening flight, then only moves when the visitor scrolls, moves the mouse or swipes. It never runs for visitors with reduced motion turned on, and the still drawing always loads first.
 
-- Visitors with reduced motion, data saving or no WebGL 2 get a still picture and a page of normal length.
-- Which projects are in the bubbles: the three `.hero__stop` links in `index.html`, each with its picture in `data-picture`. The same projects must also be in the work list below.
-- `assets/hero-light.webp` and `hero-dark.webp` are stills of the first frame. Make them again after every change to the scene, or the picture jumps when the page loads. The script is kept with the project files (`hero-3d/stills.js`).
+`assets/hero-light.svg` and `hero-dark.svg` are stills of that scene. They have to be made again after every change to the scene, or the picture jumps when the page loads. The script records the first frame of `hero-3d.js`; it is kept with the project files (`hero-3d/stills.js`).
