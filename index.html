@@ -93,6 +93,11 @@
           document.documentElement.setAttribute('data-theme', 'dark');
         }
       } catch (_) {}
+      // The flight at the top of the page (hero-3d.js) needs WebGL 2, and visitors who are fine with movement
+      var saving = navigator.connection && navigator.connection.saveData;
+      if (window.WebGL2RenderingContext && !saving && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('tour');
+      }
     })();
   </script>
 
@@ -208,12 +213,29 @@
   <main id="main">
   <section class="hero" id="hero">
 
-    <!-- Drawing, fades out behind the text -->
-    <div class="hero__drawing street-view" aria-hidden="true"><div class="hero__still"></div></div>
+    <!-- Stays in view while the page scrolls through the flight (hero-3d.js).
+         Hidden from screen readers: the same projects are listed below. -->
+    <div class="hero__stage" data-next="Selected work" aria-hidden="true">
+      <div class="hero__grid-base"></div>
+      <div class="hero__grid-reveal"></div>
+      <div class="hero__drawing"><div class="hero__still"></div></div>
 
-    <!-- Grid layers -->
-    <div class="hero__grid-base"   aria-hidden="true"></div>
-    <div class="hero__grid-reveal" aria-hidden="true"></div>
+      <a class="hero__stop" href="aida.html" tabindex="-1" data-picture="assets/aida-card.svg">
+        <span class="caption">NLP · RAG · Azure · Python</span>
+        <span class="hero__stop-title">AIDA — AI Graduation Project</span>
+        <span class="hero__stop-link">View project →</span>
+      </a>
+      <a class="hero__stop" href="move.html" tabindex="-1" data-picture="assets/move-card.svg">
+        <span class="caption">Machine Learning · Snowflake · Logistics</span>
+        <span class="hero__stop-title">Freight Cost Prediction</span>
+        <span class="hero__stop-link">View project →</span>
+      </a>
+      <a class="hero__stop" href="dormer-risk.html" tabindex="-1" data-picture="assets/dormer-risk-card.svg">
+        <span class="caption">Geospatial · Python · Three.js</span>
+        <span class="hero__stop-title">Neighbour Objection Risk Check</span>
+        <span class="hero__stop-link">View project →</span>
+      </a>
+    </div>
 
     <div class="container hero__inner">
       <div class="hero__content">

@@ -285,7 +285,7 @@
 
   if (hero) {
     hero.addEventListener('mousemove', function (e) {
-      const rect = hero.getBoundingClientRect();
+      const rect = hero.querySelector('.hero__stage').getBoundingClientRect();
       hero.style.setProperty('--hero-mouse-x', (e.clientX - rect.left) + 'px');
       hero.style.setProperty('--hero-mouse-y', (e.clientY - rect.top) + 'px');
     });
