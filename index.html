@@ -112,7 +112,6 @@
         <a href="#work"    class="navbar__link">Work</a>
         <a href="#about"   class="navbar__link">About</a>
         <a href="#skills"  class="navbar__link">Skills</a>
-        <a href="#writing" class="navbar__link">Writing</a>
         <a href="#contact" class="navbar__link">Contact</a>
       </nav>
 
@@ -171,7 +170,6 @@
       <a href="#work"    class="navbar__mobile-link">Work</a>
       <a href="#about"   class="navbar__mobile-link">About</a>
       <a href="#skills"  class="navbar__mobile-link">Skills</a>
-      <a href="#writing" class="navbar__mobile-link">Writing</a>
       <a href="#contact" class="navbar__mobile-link">Contact</a>
     </nav>
   </div>
@@ -235,58 +233,6 @@
           </div>
         </a>
 
-        <!-- Dormer risk -->
-        <a href="dormer-risk.html" class="project-card fade-up">
-          <div class="project-card__img-wrap">
-            <img src="assets/dormer-risk-3d.webp" width="566" height="479" alt="3D street view with sight lines from a dormer to the neighbouring homes" class="project-card__img-logo" style="object-fit: cover; padding: 0;" />
-          </div>
-          <div class="project-card__body">
-            <span class="project-card__tags caption">Geospatial · Python · Three.js</span>
-            <h3 class="project-card__title">Neighbour Objection Risk Check</h3>
-            <p class="project-card__desc">JADS team project, from market research to a working app that shows who can see a planned dormer and how likely they are to object.</p>
-            <span class="project-card__link">View project →</span>
-          </div>
-        </a>
-
-        <!-- NPEC -->
-        <a href="npec.html" class="project-card fade-up">
-          <div class="project-card__img-wrap">
-            <img src="assets/npec-logo.png" width="287" height="215" alt="NPEC logo" class="project-card__img-logo" />
-          </div>
-          <div class="project-card__body">
-            <span class="project-card__tags caption">Computer Vision · Python · OpenCV</span>
-            <h3 class="project-card__title">Plant Phenotyping Pipeline</h3>
-            <p class="project-card__desc">Computer vision pipeline for automated trait extraction from high-throughput plant imagery.</p>
-            <span class="project-card__link">View project →</span>
-          </div>
-        </a>
-
-        <!-- Banijay -->
-        <a href="banijay.html" class="project-card fade-up">
-          <div class="project-card__img-wrap">
-            <img src="assets/banijay-logo.webp" width="800" height="223" alt="Banijay logo" class="project-card__img-logo" />
-          </div>
-          <div class="project-card__body">
-            <span class="project-card__tags caption">NLP · Sentiment · Dashboarding</span>
-            <h3 class="project-card__title">Content Intelligence Dashboard</h3>
-            <p class="project-card__desc">NLP-driven analytics platform for audience insights and content performance across television formats.</p>
-            <span class="project-card__link">View project →</span>
-          </div>
-        </a>
-
-        <!-- Hirondelle -->
-        <a href="hirondelle.html" class="project-card fade-up">
-          <div class="project-card__img-wrap">
-            <img src="assets/hirondelle-preview.webp" width="1200" height="630" alt="Vakantiehuis Hirondelle homepage preview" class="project-card__img-logo" style="object-fit: cover; width: 100%; height: 100%;" />
-          </div>
-          <div class="project-card__body">
-            <span class="project-card__tags caption">Static site · Technical SEO · Schema.org</span>
-            <h3 class="project-card__title">Vakantiehuis Hirondelle</h3>
-            <p class="project-card__desc">Static site for a Picardie holiday rental — rich schema markup, GDPR-aware analytics, direct bookings instead of an aggregator.</p>
-            <span class="project-card__link">View project →</span>
-          </div>
-        </a>
-
         <!-- Move -->
         <a href="move.html" class="project-card fade-up">
           <div class="project-card__img-wrap">
@@ -300,7 +246,73 @@
           </div>
         </a>
 
+        <!-- Dormer risk -->
+        <a href="dormer-risk.html" class="project-card fade-up">
+          <div class="project-card__img-wrap">
+            <img src="assets/dormer-risk-3d.webp" width="566" height="479" alt="3D street view with sight lines from a dormer to the neighbouring homes" class="project-card__img-logo" style="object-fit: cover; padding: 0;" />
+          </div>
+          <div class="project-card__body">
+            <span class="project-card__tags caption">Geospatial · Python · Three.js</span>
+            <h3 class="project-card__title">Neighbour Objection Risk Check</h3>
+            <p class="project-card__desc">JADS team project, from market research to a working app that shows who can see a planned dormer and how likely they are to object.</p>
+            <span class="project-card__link">View project →</span>
+          </div>
+        </a>
+
       </div><!-- /.work__grid -->
+
+      <div class="work__more">
+
+        <!-- Article about AIDA. Keeps the id "writing" so old links to #writing still land here -->
+        <a href="post-pdf.html" class="work-row" id="writing">
+          <span class="caption">Article</span>
+          <span class="work-row__body">
+            <span class="work-row__title">The PDFs were not what I expected</span>
+            <span class="work-row__desc">What building AIDA taught me about real-world documents.</span>
+          </span>
+          <span class="work-row__icon" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Earlier and other projects, collapsed by default -->
+        <details class="work-archive">
+          <summary class="work-row">
+            <span class="caption">Archive</span>
+            <span class="work-row__body">
+              <span class="work-row__title">More projects</span>
+              <span class="work-row__desc">Computer vision, Dutch-language NLP and web development.</span>
+            </span>
+            <span class="work-row__icon work-archive__icon" aria-hidden="true"></span>
+          </summary>
+
+          <div class="work-archive__list">
+            <a href="npec.html" class="work-row">
+              <span class="caption">2023</span>
+              <span class="work-row__body">
+                <span class="work-row__title">Plant Phenotyping Pipeline</span>
+                <span class="work-row__desc">Computer vision pipeline for automated trait extraction from high-throughput plant imagery.</span>
+              </span>
+              <span class="work-row__icon" aria-hidden="true">→</span>
+            </a>
+            <a href="banijay.html" class="work-row">
+              <span class="caption">2022</span>
+              <span class="work-row__body">
+                <span class="work-row__title">Content Intelligence Dashboard</span>
+                <span class="work-row__desc">NLP-driven analytics platform for audience insights and content performance across television formats.</span>
+              </span>
+              <span class="work-row__icon" aria-hidden="true">→</span>
+            </a>
+            <a href="hirondelle.html" class="work-row">
+              <span class="caption">2026</span>
+              <span class="work-row__body">
+                <span class="work-row__title">Vakantiehuis Hirondelle</span>
+                <span class="work-row__desc">Static site for a Picardie holiday rental, with direct bookings instead of an aggregator.</span>
+              </span>
+              <span class="work-row__icon" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </details>
+
+      </div><!-- /.work__more -->
     </div>
   </section>
 
@@ -416,40 +428,6 @@
             <span class="skills__tag">SharePoint</span>
           </div>
         </div>
-
-      </div>
-    </div>
-  </section>
-
-  <hr class="divider" />
-
-
-  <!-- ============================================================
-       WRITING
-  ============================================================ -->
-  <section class="writing section section--secondary" id="writing">
-    <div class="container">
-
-      <h2>Writing</h2>
-
-      <div class="writing__list">
-
-        <article class="writing-entry fade-up">
-          <a href="post-pdf.html" class="writing-entry__link">
-            <div class="writing-entry__meta">
-              <span class="caption">2026</span>
-            </div>
-            <div class="writing-entry__body">
-              <h3 class="writing-entry__title">The PDFs were not what I expected</h3>
-              <p class="writing-entry__excerpt">
-                On building a document intelligence system and discovering that
-                real-world PDFs bear almost no resemblance to the clean inputs
-                your model was trained on.
-              </p>
-            </div>
-            <span class="writing-entry__arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
 
       </div>
     </div>

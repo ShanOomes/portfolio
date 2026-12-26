@@ -756,10 +756,6 @@
     grid-column: 2;
   }
 
-  .writing__entry-title {
-    font-size: var(--text-h3);
-  }
-
   .skills__tags {
     gap: var(--space-1);
   }
@@ -1079,64 +1075,6 @@
   padding-top: var(--space-4);
   border-top: var(--border);
   margin-top: auto;
-}
-
-
-/* ─── Writing section ───────────────────────────────────── */
-
-.writing__list {
-  display: flex;
-  flex-direction: column;
-}
-
-.writing__entry {
-  display: block;
-  text-decoration: none;
-  padding: var(--space-6) 0;
-  border-top: var(--border);
-  color: var(--color-text);
-  transition: var(--transition-color);
-}
-
-.writing__entry:last-child {
-  border-bottom: var(--border);
-}
-
-.writing__entry-label {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-2);
-}
-
-.writing__entry-title {
-  font-family: var(--font-serif);
-  font-size: var(--text-h3);
-  font-weight: var(--weight-light);
-  margin-bottom: var(--space-2);
-}
-
-.writing__entry-desc {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  line-height: var(--leading-body);
-  margin-bottom: var(--space-3);
-}
-
-.writing__entry-link {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  transition: var(--transition-color);
-}
-
-.writing__entry:hover .writing__entry-link {
-  color: var(--color-accent);
 }
 
 
@@ -1759,48 +1697,81 @@
 
 
 /* ============================================================
-   WRITING LIST
+   WORK ROWS
+   The article link and the collapsed project archive under the cards
 ============================================================ */
 
-.writing-entry__link {
+.work__more {
+  margin-top: var(--space-8);
+  border-top: var(--border);
+}
+
+.work-row {
   display: grid;
   grid-template-columns: 110px 1fr auto;
   gap: var(--space-4);
   align-items: baseline;
-  padding: var(--space-5) 0;
-  border-top: var(--border);
+  padding: var(--space-4) 0;
   border-bottom: var(--border);
   color: var(--color-text);
   text-decoration: none;
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-3));
 }
 
-.writing-entry + .writing-entry .writing-entry__link {
-  border-top: none;
+.work-row__title,
+.work-row__desc {
+  display: block;
 }
 
-.writing-entry__title {
+.work-row__title {
   font-family: var(--font-serif);
+  font-size: var(--text-h3);
   letter-spacing: var(--tracking-tight);
-  margin-bottom: var(--space-1);
+  line-height: var(--leading-snug);
+  transition: var(--transition-color);
 }
 
-.writing-entry__excerpt {
+.work-row__desc {
+  margin-top: var(--space-1);
   font-size: var(--text-sm);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-body);
   color: var(--color-text-muted);
 }
 
-.writing-entry__link:hover .writing-entry__title,
-.writing-entry__link:hover .writing-entry__arrow {
+.work-row:hover .work-row__title,
+.work-row:hover .work-row__icon {
   color: var(--color-accent);
 }
 
+.work-archive summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.work-archive summary::-webkit-details-marker {
+  display: none;
+}
+
+.work-archive__icon::before {
+  content: '+';
+}
+
+.work-archive[open] .work-archive__icon::before {
+  content: '−';
+}
+
+.work-archive__list {
+  padding-left: var(--space-4);
+}
+
 @media (max-width: 768px) {
-  .writing-entry__link {
+  .work-row {
     grid-template-columns: 1fr auto;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
   }
 
-  .writing-entry__meta {
+  .work-row > .caption {
     grid-column: 1 / -1;
   }
 }

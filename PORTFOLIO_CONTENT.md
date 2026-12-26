@@ -94,15 +94,26 @@ Project: AIDA document intelligence system at Equans.
 
 ## Projects
 
+The home page shows three cards. The rest sits in the collapsed "More projects" row under them.
+
+**Cards, in this order**
+
 ### AIDA — AI Document Assistant (Equans)
 **Tags:** NLP · RAG · Azure · Python
 **One-liner:** Conversational AI system for intelligent retrieval and summarisation of engineering documentation.
 **Page:** aida.html
 
+### Freight Cost Prediction (Move Intermodal)
+**Tags:** Machine Learning · Snowflake · Logistics
+**One-liner:** Machine learning model that predicts shipping costs before the route is planned, deployed at Move Intermodal.
+**Page:** move.html
+
 ### Neighbour Objection Risk Check
 **Tags:** Geospatial · Python · Three.js
 **One-liner:** JADS team project, from market research to a working app that shows who can see a planned dormer and how likely they are to object.
 **Page:** dormer-risk.html
+
+**More projects (collapsed)**
 
 ### Plant Phenotyping Pipeline (NPEC)
 **Tags:** Computer Vision · Python · OpenCV
@@ -114,10 +125,9 @@ Project: AIDA document intelligence system at Equans.
 **One-liner:** NLP-driven analytics platform for audience insights and content performance across television formats.
 **Page:** banijay.html
 
-### Freight Cost Prediction (Move Intermodal)
-**Tags:** Machine Learning · Snowflake · Logistics
-**One-liner:** Machine learning model that predicts shipping costs before the route is planned, deployed at Move Intermodal.
-**Page:** move.html
+### Vakantiehuis Hirondelle
+**One-liner:** Static site for a Picardie holiday rental, with direct bookings instead of an aggregator.
+**Page:** hirondelle.html
 
 ---
 
@@ -146,9 +156,11 @@ Project: AIDA document intelligence system at Equans.
 
 ## Writing
 
+No section or menu item of its own while there is only one article. The home page links to it under the project cards. Consider a separate section again from about three articles.
+
 ### The PDFs were not what I expected
 **Year:** 2026
-**Excerpt:** On building a document intelligence system and discovering that real-world PDFs bear almost no resemblance to the clean inputs your model was trained on.
+**Excerpt:** What building AIDA taught me about real-world documents.
 **Page:** post-pdf.html
 
 ---
