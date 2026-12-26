@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neighbour Objection Risk Check · Shan Oomes</title>
+  <meta name="description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta name="author" content="Shan Oomes" />
+  <link rel="canonical" href="https://shanoomes.nl/dormer-risk.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type"        content="article" />
+  <meta property="og:url"         content="https://shanoomes.nl/dormer-risk.html" />
+  <meta property="og:title"       content="Neighbour Objection Risk Check · Shan Oomes" />
+  <meta property="og:description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Neighbour Objection Risk Check · Shan Oomes" />
+  <meta name="twitter:description" content="Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score." />
+  <meta name="twitter:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Neighbour Objection Risk Check",
+    "description": "Web app that estimates how likely neighbours are to object to a planned dormer. Built on open Dutch geodata, with a 3D street view and an explainable score.",
+    "image": "https://shanoomes.nl/assets/og-image.png",
+    "author": {
+      "@type": "Person",
+      "name": "Shan Oomes",
+      "url": "https://shanoomes.nl/"
+    },
+    "url": "https://shanoomes.nl/dormer-risk.html",
+    "mainEntityOfPage": "https://shanoomes.nl/dormer-risk.html"
+  }
+  </script>
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="design-tokens.css" />
+  <link rel="stylesheet" href="main.css" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5ZX4SS5R6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V5ZX4SS5R6');
+  </script>
+</head>
+<body>
+
+  <div class="announcement-bar">
+    <span>Open to opportunities</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo">Shan Oomes</a>
+      <nav class="navbar__links" aria-label="Primary navigation">
+        <a href="index.html#work"    class="navbar__link">Work</a>
+        <a href="index.html#about"   class="navbar__link">About</a>
+        <a href="index.html#skills"  class="navbar__link">Skills</a>
+        <a href="index.html#writing" class="navbar__link">Writing</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+      <button
+        class="theme-toggle"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+        type="button"
+      >
+        <span class="theme-toggle__track">
+          <span class="theme-toggle__circle theme-toggle__circle--a">
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__circle theme-toggle__circle--b">
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <button
+        class="navbar__hamburger"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        type="button"
+      >
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navbar__mobile-menu" id="mobile-menu" aria-hidden="true">
+    <nav>
+      <a href="index.html#work"    class="navbar__mobile-link">Work</a>
+      <a href="index.html#about"   class="navbar__mobile-link">About</a>
+      <a href="index.html#skills"  class="navbar__mobile-link">Skills</a>
+      <a href="index.html#writing" class="navbar__mobile-link">Writing</a>
+      <a href="index.html#contact" class="navbar__mobile-link">Contact</a>
+    </nav>
+  </div>
+
+  <main id="main">
+  <section class="project-header section">
+    <div class="container">
+      <p class="caption" style="margin-bottom: var(--space-3);">
+        <a href="index.html#work" class="back-link">← Work</a>
+      </p>
+      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">Master's team project · 2026</p>
+      <h1 style="margin-bottom: var(--space-4);">Will the neighbours object to your dormer?</h1>
+      <p style="max-width: var(--max-width-text); margin-bottom: var(--space-6);">
+        A working web app that estimates the risk of neighbour objections before a permit is
+        requested. Enter a Dutch address, place a dormer on the roof in 3D, and see who will be
+        looking at it.
+      </p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Python</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Geospatial</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">GeoPandas</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Three.js</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Streamlit</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section section--secondary">
+    <div class="container">
+      <div class="project-shots">
+        <figure>
+          <img src="assets/dormer-risk-3d.webp" width="566" height="479" alt="3D street view: a red dormer on a blue house, with dashed sight lines to the neighbouring homes. Homes that look straight at it are dark orange, homes at an angle are light orange." />
+          <figcaption class="caption">Who can see the dormer. Building data © 3DBAG by tudelft3d and 3DGI, CC BY 4.0</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/dormer-risk-score.webp" width="720" height="384" alt="Result card: high chance that neighbours object, riskier than 96% of houses. Six homes look straight at the dormer, 24 of 39 homes in the street have one, and a permit is needed." loading="lazy" />
+          <figcaption class="caption">The result, with the reasons behind it</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="section">
+    <div class="container">
+      <div class="project-module">
+
+        <div class="project-module__block fade-up">
+          <h2>Context</h2>
+          <p>
+            Getting a permit for a dormer in the Netherlands can take up to 14 weeks. After that,
+            neighbours have another six weeks to object. An objection can mean new drawings, extra
+            costs and a long delay, and it is hard to see one coming.
+          </p>
+          <p>
+            In a team of five, we looked for a way to spot that risk early. I built the app and its data
+            pipeline. My teammates led the market research, the interviews and the business case.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Challenge</h2>
+          <p>
+            There is no public dataset of objections. Municipalities hold the records, and they contain
+            personal data. Without examples to learn from, a machine learning model would only have
+            looked convincing.
+          </p>
+          <p>
+            So I built a rule-based score instead. We read eight court rulings on dormers and roof
+            extensions to find out why neighbours object. Privacy came up most, then appearance, then
+            size. Those counts set the weights.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>What I built</h2>
+          <p>
+            The app collects open data for everything within 100 metres of the address: buildings,
+            parcels, 3D roof models, published permits and monuments. Then it answers three questions.
+          </p>
+          <ol>
+            <li><strong>Who can see it?</strong> Sight lines run from the dormer to every home nearby. Homes behind another house don't count.</li>
+            <li><strong>Are dormers normal here?</strong> The app finds existing dormers in the 3D roof models and in published permits.</li>
+            <li><strong>Is it bigger than allowed without a permit?</strong> The size rules are checked on the real roof slope.</li>
+          </ol>
+          <p>
+            The answer is a low, mid or high risk, compared with 240 reference cases. Every part of
+            the score can be traced back to a rule and a source.
+          </p>
+          <p>
+            You can drag the dormer in 3D and watch the risk change. The app also suggests changes
+            that lower it, and writes a friendly letter to the neighbours who will see it most.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>How it works</h2>
+          <div class="diagram-scroll" tabindex="0" role="region" aria-label="Project diagram">
+            <img src="assets/dormer-risk-diagram.svg" alt="Diagram: an address and dormer, open data on buildings, roofs and permits, sight lines and size checks, a score for privacy, looks and size, and a low, mid or high result with reasons" style="width: 100%; max-width: 900px; display: block;" loading="lazy" />
+          </div>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>Key results</h2>
+          <p>
+            The app works for addresses across the Netherlands and gives a result in about ten seconds.
+            The first version took 22 to 45.
+          </p>
+          <p>
+            We tested the dormer detection on homes in four cities. It found a dormer on 61% of 98 homes
+            with a dormer permit, against 27% of 85 random homes. That is a real signal, but not an
+            exact one.
+          </p>
+          <p>
+            The score itself has not been tested against real objections yet. That needs past projects
+            where the outcome is known, so for now it is a relative risk, not a prediction.
+          </p>
+        </div>
+
+        <div class="project-module__block fade-up">
+          <h2>What I learned</h2>
+          <p>
+            I built too much, too early. The app had a full 3D street before a single customer had seen
+            it. Next time I would show a simple demo first and let the reactions decide what to build.
+          </p>
+          <p>
+            I also saw how much a small sample can steer a score. When we repeated the analysis on a
+            second set of ten rulings, the same three reasons came back in a different order. With those weights,
+            28% of the reference cases would get another risk level.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__copy caption">© 2026 Shan Oomes</span>
+      <span class="footer__domain caption">shanoomes.nl</span>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

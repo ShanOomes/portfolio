@@ -1707,6 +1707,44 @@
   text-underline-offset: 3px;
 }
 
+.project-module__block ol {
+  padding-left: var(--space-3);
+}
+
+.project-module__block li + li {
+  margin-top: var(--space-1);
+}
+
+/* App screenshots side by side, stacked on small screens */
+.project-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.project-shots figure {
+  margin: 0;
+}
+
+.project-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border);
+}
+
+.project-shots figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .project-shots {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Diagrams keep a readable size on phones and scroll sideways */
 .diagram-scroll {
   overflow-x: auto;

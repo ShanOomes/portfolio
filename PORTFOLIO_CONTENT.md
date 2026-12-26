@@ -99,6 +99,11 @@ Project: AIDA document intelligence system at Equans.
 **One-liner:** Conversational AI system for intelligent retrieval and summarisation of engineering documentation.
 **Page:** aida.html
 
+### Neighbour Objection Risk Check
+**Tags:** Geospatial · Python · Three.js
+**One-liner:** Web app that shows who can see a planned dormer, and how likely the neighbours are to object.
+**Page:** dormer-risk.html
+
 ### Plant Phenotyping Pipeline (NPEC)
 **Tags:** Computer Vision · Python · OpenCV
 **One-liner:** Computer vision pipeline for automated trait extraction from high-throughput plant imagery.
