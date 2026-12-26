@@ -306,6 +306,13 @@
 /* Sideways swipes fly through the objects; scrolling and zooming stay with the browser */
 .home .hero { touch-action: pan-y pinch-zoom; }
 
+/* The grid lights up under a mouse, not after a tap */
+@media (hover: none) { .hero__grid-reveal { display: none; } }
+
+/* The flying objects can be picked up */
+.hero.is-over-object { cursor: grab; }
+.hero.is-holding { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
 /* Smaller windows: keep the drawing clear of the text */
 @media (min-width: 769px) and (max-width: 1200px) {
   .hero__still {

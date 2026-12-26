@@ -128,6 +128,6 @@ Sticky frosted glass, clear at the top of the home page. Logo left, links absolu
 
 ## Movement
 
-One moving 3D scene on the whole site: the objects flying past at the top of the home page (`hero-3d.js`). It makes one opening flight, then only moves when the visitor scrolls, moves the mouse or swipes. Further down, three of the objects land on the picture of the project they belong to, driven by the scroll position (`LANDINGS`). It never runs for visitors with reduced motion turned on, and the still drawing always loads first.
+One moving 3D scene on the whole site: the objects flying past at the top of the home page (`hero-3d.js`). It makes one opening flight, then only moves when the visitor scrolls, moves the mouse, swipes or touches an object. One object hops once by itself near the end of that flight, to show that they can be touched. Further down, three of the objects land on the picture of the project they belong to, driven by the scroll position (`LANDINGS`). The objects can be tapped, dragged and thrown (`PLAY`); up and down on a phone always scrolls the page, and the text, the button and the project links keep their own clicks. It never runs for visitors with reduced motion turned on, and the still drawing always loads first.
 
 `assets/hero-light.svg` and `hero-dark.svg` are stills of that scene. They have to be made again after every change to the scene, or the picture jumps when the page loads. The script records the first frame of `hero-3d.js`; it is kept with the project files (`hero-3d/stills.js`).

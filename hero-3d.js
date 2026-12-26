@@ -14,6 +14,8 @@
    - one opening flight that slows down and comes to rest
    - scrolling flies on, and so does a sideways swipe
    - the mouse shifts the viewpoint a little
+   - objects can be tapped, dragged and thrown; they tumble, bounce
+     off the sides, bump into each other and float back (PLAY)
    Further down, three of the objects come back and land on the
    picture of the project they belong to (LANDINGS).
    Visitors with reduced motion or data saving keep the still.
@@ -236,8 +238,8 @@
     ['container',  'light', 2290, 1.0,  240, 0.4,  0.7, -1.7],
     ['plant',      'light', 2460, 3.6,  235, 0.45, 0.1, 1.9],
     ['documents',  'dark',  2630, 5.9,  235, 0.6,  0.6, -1.5]
-  ].map(function (c) {
-    return { parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4], size: 1.5, tilt: c[5], turn: c[6], spin: c[7] };
+  ].map(function (c, i) {
+    return { loop: i % 2 ? 55 : -55, parts: make[c[0]](c[1]), depth: c[2], angle: c[3], radius: c[4], size: 1.5, tilt: c[5], turn: c[6], spin: c[7] };
   });
 
   // Small cubes in between, like loose data points
@@ -300,18 +302,30 @@
   }
 
   function drawObject(o, z) {
+    const m = o.move;
+    o.seen = 0;
     const angle = o.angle + (o.depth - z) / LENGTH * TWIST;
     const born = Math.min(1, (LENGTH - z) / 500);
     const size = o.size * born * (2 - born);     // grows out of the distance
     if (size < 0.02) return;
     const swing = Math.pow(Math.max(0, (LEAVE - z) / (LEAVE - NEAR)), 3) * SWING * z / LENS;
-    const X = Math.cos(angle) * (o.radius + swing) - eyeX, Y = Math.sin(angle) * (o.radius + swing) - eyeY;
+    // two loops on the way, back at its own place where the trip starts, so the still stays right
+    const round = (o.depth - z) / LENGTH * 2 * FULL, loop = o.loop || 0;
+    const turn = o.turn + (o.depth - z) / LENGTH * o.spin * 2 + (m ? m.turn : 0), tilt = o.tilt + (m ? m.tilt : 0);
+    const X = Math.cos(angle) * (o.radius + swing) + loop * Math.sin(round) - eyeX + (m ? m.x : 0);
+    const Y = Math.sin(angle) * (o.radius + swing) + Math.abs(loop) * (1 - Math.cos(round)) - eyeY + (m ? m.y : 0);
+    if (m) z = Math.max(NEAR, z - m.near);
     const reach = 125 * size * LENS / Math.max(60, z - 90 * size) * scale;
     const cx = offX + X * LENS / z * scale, cy = offY - Y * LENS / z * scale;
     if (cx < -reach || cy < -reach || cx > ctx.canvas.width + reach || cy > ctx.canvas.height + reach) return;
 
-    const turn = o.turn + (o.depth - z) / LENGTH * o.spin * 2;
-    const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(o.tilt), sp = Math.sin(o.tilt);
+    // where it is on the canvas, for touching it
+    o.zoom = LENS / z * scale;
+    o.seen = 78 * size * o.zoom;
+    o.atX = cx;
+    o.atY = cy;
+
+    const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(tilt), sp = Math.sin(tilt);
     const rotate = function (p) {
       const x = p[0] * ct + p[2] * st, w = -p[0] * st + p[2] * ct;
       return [x, p[1] * cp - w * sp, p[1] * sp + w * cp];
@@ -333,9 +347,9 @@
     const line = Math.max(0.6 * pixel, Math.min(2.8, 640 / z) * scale);
     const eye = [-X, -Y, z];
     const order = o.parts.map(function (p) {
-      const m = rotate(p.mid);
+      const mid = rotate(p.mid);
       // nearest part last; "lift" settles parts that rest on another one
-      return { part: p, near: m[2] + (p.lift ? rotate([0, p.lift, 0])[2] : 0) };
+      return { part: p, near: mid[2] + (p.lift ? rotate([0, p.lift, 0])[2] : 0) };
     }).sort(function (a, b) { return a.near - b.near; });
 
     for (const item of order) {
@@ -356,9 +370,9 @@
         ctx.strokeStyle = p.smooth && Math.abs(f.normal[p.smooth]) < 0.5 ? fill : edge;
         ctx.lineWidth = line * tone.line;
         ctx.stroke();
-        if (z < 1900) for (const m of f.marks) {
-          trace(m.points);
-          ctx.fillStyle = paint(tone[m.ink], haze);
+        if (z < 1900) for (const mark of f.marks) {
+          trace(mark.points);
+          ctx.fillStyle = paint(tone[mark.ink], haze);
           ctx.fill();
         }
       }
@@ -378,6 +392,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const seen = [];
     for (const o of CAST) {
+      o.seen = 0;
       const z = (((o.depth - travel) % LENGTH) + LENGTH) % LENGTH;
       if (z > NEAR) seen.push([z, o]);
     }
@@ -391,6 +406,7 @@
   // A soft-edged stencil of the text and the menu bar, a quarter of the canvas size.
   // What lies under it is almost wiped out, so passing objects never fight the words.
   const veil = document.createElement('canvas');
+  let areas = [];            // the same places in css pixels: x, y, width, height
 
   function cutVeil() {
     const box = holder.getBoundingClientRect();
@@ -398,7 +414,7 @@
     veil.width = Math.ceil(box.width * small);
     veil.height = Math.ceil(box.height * small);
     const v = veil.getContext('2d');
-    const areas = [];
+    areas = [];
     hero.querySelectorAll('.hero__label, .hero__title, .hero__sub').forEach(function (el) {
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -417,6 +433,138 @@
   }
 
   /* ----------------------------------------------------------
+     PLAY
+     An object that was touched gets a "move": how far it is from its
+     place in the flight and how fast it goes. Springs bring it back,
+     then the move is dropped again.
+  ---------------------------------------------------------- */
+
+  const PULL = 13, DRAG = 1.9;            // of the spring to its place
+  const RIGHTING = 10, FRICTION = 1.3;    // of the tumbling, which ends upright
+  const TOP_SPEED = 2600;
+  let held = null;
+
+  function moveOf(o) {
+    return o.move || (o.move = { x: 0, y: 0, near: 0, tilt: 0, turn: 0, vx: 0, vy: 0, vnear: 0, vtilt: 0, vturn: 0, thrown: false });
+  }
+
+  // Returns false once the object is back in its place
+  function float(o, s) {
+    const m = o.move, grip = held === o;
+    m.vnear += ((grip ? 70 : 0) - m.near) * PULL * s - m.vnear * DRAG * s;
+    m.near += m.vnear * s;
+    if (grip) return true;
+    m.vx -= (m.x * PULL + m.vx * DRAG) * s;
+    m.vy -= (m.y * PULL + m.vy * DRAG) * s;
+    m.vtilt -= (Math.sin(m.tilt) * RIGHTING + m.vtilt * FRICTION) * s;
+    m.vturn -= (Math.sin(m.turn) * RIGHTING + m.vturn * FRICTION) * s;
+    m.x += m.vx * s;
+    m.y += m.vy * s;
+    m.tilt += m.vtilt * s;
+    m.turn += m.vturn * s;
+    const slow = Math.abs(m.vx) + Math.abs(m.vy) + Math.abs(m.vnear) < 3 && Math.abs(m.vtilt) + Math.abs(m.vturn) < 0.03;
+    if (slow && Math.abs(m.x) + Math.abs(m.y) + Math.abs(m.near) < 1.5 && Math.abs(Math.sin(m.tilt)) + Math.abs(Math.sin(m.turn)) < 0.01) {
+      o.move = null;
+      return false;
+    }
+    return true;
+  }
+
+  function play(s) {
+    let busy = false;
+    for (const o of CAST) {
+      if (!o.move) continue;
+      if (float(o, s)) busy = busy || held !== o || Math.abs(o.move.vnear) > 3;
+      const m = o.move;
+      if (!m || !m.thrown || !o.seen) continue;
+      // off the sides of the screen, unless its own place is out there
+      const homeX = o.atX - m.x * o.zoom, homeY = o.atY + m.y * o.zoom, r = o.seen * 0.7;
+      if (homeX > 0 && homeX < canvas.width && ((o.atX < r && m.vx < 0) || (o.atX > canvas.width - r && m.vx > 0))) {
+        m.vx *= -0.75;
+        m.vturn = -m.vturn;
+      }
+      if (homeY > 0 && homeY < canvas.height && ((o.atY < r && m.vy > 0) || (o.atY > canvas.height - r && m.vy < 0))) {
+        m.vy *= -0.75;
+        m.vtilt = -m.vtilt;
+      }
+      const speed = Math.hypot(m.vx, m.vy);
+      if (speed < 160) { m.thrown = false; continue; }
+      // and into the others
+      for (const other of CAST) {
+        if (other === o || other === held || !other.seen || (other.move && other.move.thrown)) continue;
+        const dx = other.atX - o.atX, dy = other.atY - o.atY, far = Math.hypot(dx, dy) || 1;
+        if (far > (o.seen + other.seen) * 0.75) continue;
+        const hit = moveOf(other), force = speed * 0.6;
+        hit.vx += dx / far * force;
+        hit.vy -= dy / far * force;
+        hit.vturn += dx / far * force * 0.012;
+        hit.vtilt += dy / far * force * 0.012;
+        hit.thrown = true;
+        m.vx *= 0.8;
+        m.vy *= 0.8;
+      }
+    }
+    return busy;
+  }
+
+  // Position of the pointer on the canvas
+  function spotOf(e) {
+    const b = holder.getBoundingClientRect();
+    return [(e.clientX - b.left) * pixel, (e.clientY - b.top) * pixel];
+  }
+
+  // The front object under the pointer. The text, the menu and the button keep their own clicks.
+  function objectAt(e) {
+    if (e.target.closest && e.target.closest('a, button')) return null;
+    const p = spotOf(e), x = p[0] / pixel, y = p[1] / pixel;
+    if (areas.some(function (a) { return x > a[0] && x < a[0] + a[2] && y > a[1] && y < a[1] + a[3]; })) return null;
+    let found = null;
+    for (const o of CAST) {
+      if (o.seen && Math.hypot(o.atX - p[0], o.atY - p[1]) < Math.max(o.seen, 20 * pixel) && (!found || o.zoom > found.zoom)) found = o;
+    }
+    return found;
+  }
+
+  // A tap: it jumps towards you and away from the finger, once around
+  function kick(o, x, y) {
+    const m = moveOf(o), r = Math.max(o.seen, 1);
+    const sideways = clamp((o.atX - x) / r, -1, 1), upward = clamp((y - o.atY) / r, -1, 1);
+    m.vx += sideways * 420;
+    m.vy += 300 + upward * 260;
+    m.vnear += 420;
+    m.vturn += (sideways < 0 ? -1 : 1) * 10.5;
+    m.vtilt += upward * -4;
+    m.thrown = true;
+  }
+
+  // The pointer brushes past and takes them along a little
+  function brush(x, y, dx, dy) {
+    for (const o of CAST) {
+      if (!o.seen || o === held) continue;
+      const reach = o.seen + 26 * pixel, far = Math.hypot(o.atX - x, o.atY - y);
+      if (far > reach) continue;
+      const m = moveOf(o), force = 1 - far / reach;
+      m.vx = clamp(m.vx + dx / o.zoom * 2.2 * force, -900, 900);
+      m.vy = clamp(m.vy - dy / o.zoom * 2.2 * force, -900, 900);
+      m.vturn = clamp(m.vturn + dx / o.zoom * 0.035 * force, -9, 9);
+      m.vtilt = clamp(m.vtilt + dy / o.zoom * 0.035 * force, -9, 9);
+    }
+  }
+
+  // Held: it follows the pointer and rolls along under it
+  function drag(dx, dy, ms) {
+    const m = held.move, x = dx / held.zoom, y = -dy / held.zoom, roll = 1 / (90 * held.size), s = Math.max(8, ms) / 1000;
+    m.x += x;
+    m.y += y;
+    m.turn += x * roll;
+    m.tilt -= y * roll;
+    m.vx = clamp(m.vx * 0.4 + x / s * 0.6, -TOP_SPEED, TOP_SPEED);
+    m.vy = clamp(m.vy * 0.4 + y / s * 0.6, -TOP_SPEED, TOP_SPEED);
+    m.vturn = clamp(m.vx * roll, -14, 14);
+    m.vtilt = clamp(-m.vy * roll, -14, 14);
+  }
+
+  /* ----------------------------------------------------------
      LANDINGS
      An object flies in from beside the screen and settles on the
      top edge of a project picture. The scroll position drives it.
@@ -431,7 +579,7 @@
     ['dormer-risk.html', 'house', 'own', -46, 1, 0.3, -0.7]
   ].map(function (l) {
     const card = document.querySelector('.work .project-card[href="' + l[0] + '"] .project-card__img-wrap');
-    return card && { card: card, object: { parts: make[l[1]](l[2]), angle: 0, radius: 0, spin: 0 }, foot: l[3], side: l[4], tilt: l[5], turn: l[6], at: 0, drawn: -1 };
+    return card && { card: card, object: { parts: make[l[1]](l[2]), angle: 0, radius: 0, spin: 0 }, foot: l[3], side: l[4], tilt: l[5], turn: l[6], at: 0, drawn: -1, up: 0, vup: 0, landed: false };
   }).filter(Boolean);
   const work = document.querySelector('.work');
   const LAND_BOX = 300;      // css pixels of the square canvas around a landing object
@@ -453,7 +601,7 @@
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
   // Returns true while one of them is still on its way
-  function land(k) {
+  function land(k, s) {
     const base = work.getBoundingClientRect(), high = window.innerHeight, wide = window.innerWidth;
     let busy = false;
     LANDINGS.forEach(function (l) {
@@ -461,7 +609,18 @@
       const aim = clamp((1.12 * high - spot) / (0.62 * high), 0, 1);
       l.at += (aim - l.at) * k;
       if (Math.abs(aim - l.at) < 0.001) l.at = aim; else busy = true;
-      if (l.at === l.drawn) return;
+      // touches down with a few small bounces
+      if (!l.landed && l.at > 0.97) { l.landed = true; hop(l, 230, 0); }
+      if (l.at < 0.9) l.landed = false;
+      const hops = l.up > 0 || l.vup > 0, turns = !!l.object.move;
+      if (hops) {
+        l.vup -= 1500 * s;
+        l.up += l.vup * s;
+        if (l.up <= 0) { l.up = 0; l.vup = l.vup < -90 ? l.vup * -0.5 : 0; }
+      }
+      if (turns) float(l.object, s);
+      if (hops || turns) busy = true;
+      if (l.at === l.drawn && !hops && !turns) return;
       l.drawn = l.at;
       l.canvas.style.visibility = l.at > 0 ? 'visible' : 'hidden';
       if (l.at <= 0) return;
@@ -487,9 +646,23 @@
 
       // stands with its foot just over the edge
       const rise = l.foot * l.big * Math.cos(l.tilt) - 9 * l.big;
-      l.canvas.style.transform = 'translate(' + (l.x - LAND_BOX / 2 + dx).toFixed(1) + 'px,' + (l.y - LAND_BOX / 2 + rise + dy).toFixed(1) + 'px)';
+      l.canvas.style.transform = 'translate(' + (l.x - LAND_BOX / 2 + dx).toFixed(1) + 'px,' + (l.y - LAND_BOX / 2 + rise + dy - l.up).toFixed(1) + 'px)';
     });
     return busy;
+  }
+
+  function hop(l, speed, spin) {
+    l.vup = Math.min(620, Math.max(0, l.vup) + speed);
+    if (spin) moveOf(l.object).vturn += spin;
+  }
+
+  // The landed object at this point of the screen
+  function landedAt(e) {
+    const base = work.getBoundingClientRect();
+    return LANDINGS.find(function (l) {
+      const middle = base.top + l.y + (l.foot - 9) * l.big - l.up;
+      return l.landed && Math.abs(e.clientX - base.left - l.x) < 86 * l.big && Math.abs(e.clientY - middle) < 62 * l.big;
+    });
   }
 
   function resize() {
@@ -511,7 +684,7 @@
   ---------------------------------------------------------- */
 
   let mouseX = 0, mouseY = 0, swipe = 0, swipeSpeed = 0;
-  let openingTime = -300, last = 0, frame = 0, onScreen = false, nearWork = false;
+  let openingTime = -300, last = 0, frame = 0, onScreen = false, nearWork = false, touched = false;
 
   function step(now) {
     frame = 0;
@@ -524,6 +697,13 @@
       if (Math.abs(swipeSpeed) < 0.01) swipeSpeed = 0;
     }
     const o = Math.max(0, openingTime) / OPENING_TIME;
+    // shows once that they can be touched
+    if (!touched && openingTime > OPENING_TIME * 0.6 && onScreen) {
+      touched = true;
+      const o = CAST.filter(function (c) { return c.loop && c.seen && c.atX > c.seen && c.atX < canvas.width - c.seen && c.atY > c.seen && c.atY < canvas.height - c.seen; })
+        .sort(function (a, b) { return b.zoom - a.zoom; })[0];
+      if (o) kick(o, o.atX - 1, o.atY);
+    }
     // starts gently, then a long glide to rest
     const opening = (1 - Math.pow(1 - o, 2.4)) * Math.min(1, o * 12);
     const scrolled = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
@@ -532,12 +712,13 @@
     travel += (aim - travel) * k;
     eyeX += (mouseX * SHIFT - eyeX) * k * 0.5;
     eyeY += (mouseY * SHIFT - eyeY) * k * 0.5;
+    const playing = play(dt / 1000);
     if (onScreen) render();
-    const landing = work && land(k);
+    const landing = work && land(k, dt / 1000);
     if (!onScreen) { if (landing) wake(); return; }
     const rest = openingTime === OPENING_TIME && !swipeSpeed && Math.abs(aim - travel) < 0.3 &&
       Math.abs(mouseX * SHIFT - eyeX) + Math.abs(mouseY * SHIFT - eyeY) < 0.2;
-    if (!rest || landing) wake();
+    if (!rest || landing || playing) wake();
   }
 
   function wake() {
@@ -575,32 +756,85 @@
 
     window.addEventListener('scroll', wake, { passive: true });
 
-    let touchX = null, touchTime = 0;
+    let down = null, before = null;       // the press, and the last position of the pointer
     hero.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' || !e.isPrimary) return;
-      touchX = e.clientX;
-      touchTime = e.timeStamp;
+      if (!e.isPrimary || e.button) return;
+      const p = spotOf(e);
+      down = before = { x: p[0], y: p[1], time: e.timeStamp };
       swipeSpeed = 0;
+      held = objectAt(e);
+      if (!held) return;
+      touched = true;
+      const m = moveOf(held);
+      m.vx = m.vy = m.vturn = m.vtilt = 0;
+      hero.classList.add('is-holding');
+      if (e.pointerType === 'mouse') hero.setPointerCapture(e.pointerId);
+      wake();
     });
+    // dragging an object with the mouse must not select the text
+    hero.addEventListener('mousedown', function (e) { if (held) e.preventDefault(); });
     hero.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'mouse') {
+      if (!e.isPrimary) return;
+      const mouse = e.pointerType === 'mouse', p = spotOf(e);
+      const now = { x: p[0], y: p[1], time: e.timeStamp }, was = before || now;
+      const dx = now.x - was.x, dy = now.y - was.y;
+      before = now;
+      if (mouse) {
         const r = hero.getBoundingClientRect();
-        mouseX = 2 * (e.clientX - r.left) / r.width - 1;
-        mouseY = 1 - 2 * (e.clientY - r.top) / r.height;
-      } else {
-        if (touchX === null || !e.isPrimary) return;
-        const moved = (touchX - e.clientX) * SWIPE_TRIP;   // swipe left to fly on, right to fly back
-        swipe += moved;
-        swipeSpeed = moved / Math.max(8, e.timeStamp - touchTime);
-        touchX = e.clientX;
-        touchTime = e.timeStamp;
+        mouseX = clamp(2 * (e.clientX - r.left) / r.width - 1, -1, 1);
+        mouseY = clamp(1 - 2 * (e.clientY - r.top) / r.height, -1, 1);
+        if (!held) hero.classList.toggle('is-over-object', !!objectAt(e));
+      }
+      if (held && held.move && held.seen) drag(dx, dy, now.time - was.time);
+      else {
+        brush(now.x, now.y, dx, dy);
+        if (!mouse && down) {
+          const moved = -dx / pixel * SWIPE_TRIP;   // swipe left to fly on, right to fly back
+          swipe += moved;
+          swipeSpeed = moved / Math.max(8, now.time - was.time);
+        }
       }
       wake();
     });
-    hero.addEventListener('pointerleave', function () { mouseX = mouseY = 0; wake(); });
-    const release = function () { touchX = null; };
+    hero.addEventListener('pointerleave', function (e) {
+      mouseX = mouseY = 0;
+      if (!held) before = null;
+      hero.classList.remove('is-over-object');
+      wake();
+    });
+    const release = function (e) {
+      if (held && held.move && down) {
+        const m = held.move, still = Math.hypot(before.x - down.x, before.y - down.y) < 8 * pixel;
+        if (e.type === 'pointercancel') m.vx = m.vy = 0;            // the page took over to scroll
+        else if (still) { if (e.timeStamp - down.time < 400) kick(held, down.x, down.y); }
+        else if (e.timeStamp - before.time > 90) m.vx = m.vy = m.vturn = m.vtilt = 0;   // held still, then let go
+        else m.thrown = true;
+      }
+      held = down = null;
+      if (e.pointerType !== 'mouse') before = null;
+      hero.classList.remove('is-holding');
+      wake();
+    };
     hero.addEventListener('pointerup', release);
     hero.addEventListener('pointercancel', release);
+
+    if (work) {
+      // a tap on a landed object makes it jump; anywhere else on the project still opens it
+      work.addEventListener('click', function (e) {
+        const l = e.detail && landedAt(e);
+        if (!l) return;
+        e.preventDefault();
+        hop(l, 460, l.side * -10.5);
+        wake();
+      });
+      let over = null;
+      work.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        const l = landedAt(e) || null;
+        if (l && l !== over && !l.up) { hop(l, 190, 0); wake(); }
+        over = l;
+      });
+    }
 
     calm.addEventListener('change', function () {
       holder.classList.toggle('is-3d', !calm.matches);
