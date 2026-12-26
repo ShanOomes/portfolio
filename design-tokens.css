@@ -217,7 +217,7 @@
   --border-muted:        1px solid #1E1E1E;
 
   /* Component-level */
-  --navbar-bg:           rgba(15, 15, 15, 0.80);
+  --navbar-bg:           rgba(15, 15, 15, 0.82);
   --navbar-bg-solid:     #0F0F0F;
   --navbar-border:       1px solid rgba(255, 255, 255, 0.10);
   --navbar-shine:        rgba(255, 255, 255, 0.08);
