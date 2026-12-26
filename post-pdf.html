@@ -30,6 +30,8 @@
     "headline": "The PDFs were not what I expected",
     "description": "On building a document intelligence system and discovering that real-world PDFs are nothing like your training data.",
     "author": { "@type": "Person", "name": "Shan Oomes", "url": "https://shanoomes.nl/" },
+    "image": "https://shanoomes.nl/assets/og-image.png",
+    "datePublished": "2026-06-05",
     "url": "https://shanoomes.nl/post-pdf.html",
     "mainEntityOfPage": "https://shanoomes.nl/post-pdf.html"
   }
@@ -129,12 +131,13 @@
   </div>
 
   <!-- POST HEADER -->
+  <main id="main">
   <section class="post-header section">
     <div class="container" style="max-width: var(--max-width-text); margin-inline: auto;">
       <p class="caption" style="margin-bottom: var(--space-3);">
         <a href="index.html#writing" style="color: var(--color-text-muted);">← Writing</a>
       </p>
-      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-3);">2024</p>
+      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-3);">June 2026</p>
       <h1 style="margin-bottom: var(--space-6);">The PDFs were not what I expected</h1>
     </div>
   </section>
@@ -167,7 +170,7 @@
           Then I ran it on the actual document set.
         </p>
 
-        <h3 style="margin-top: var(--space-8); margin-bottom: var(--space-3);">What was actually in there</h3>
+        <h2 class="post-body__heading">What was actually in there</h2>
 
         <p>
           About 30% of the documents were scanned PDFs — physical documents that had been
@@ -193,7 +196,7 @@
           embedded text that was part of the drawing, not searchable document content.
         </p>
 
-        <h3 style="margin-top: var(--space-8); margin-bottom: var(--space-3);">What I had to change</h3>
+        <h2 class="post-body__heading">What I had to change</h2>
 
         <p>
           PyMuPDF got replaced by Azure Form Recognizer for the main ingestion pipeline. Form
@@ -218,7 +221,7 @@
           That's the right direction.
         </p>
 
-        <h3 style="margin-top: var(--space-8); margin-bottom: var(--space-3);">What this means more generally</h3>
+        <h2 class="post-body__heading">What this means more generally</h2>
 
         <p>
           The lesson isn't specific to PDFs. It's about the difference between the data you
@@ -245,6 +248,8 @@
   </section>
 
   <hr class="divider" />
+
+  </main>
 
   <footer class="footer">
     <div class="container footer__inner">

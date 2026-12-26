@@ -109,9 +109,9 @@ Project: AIDA document intelligence system at Equans.
 **One-liner:** NLP-driven analytics platform for audience insights and content performance across television formats.
 **Page:** banijay.html
 
-### Reinforcement Learning Scheduler (Move Agency)
-**Tags:** Reinforcement Learning · Python · Simulation
-**One-liner:** RL-based scheduling agent that optimises resource allocation for event logistics under dynamic constraints.
+### Freight Cost Prediction (Move Intermodal)
+**Tags:** Machine Learning · Snowflake · Logistics
+**One-liner:** Machine learning model that predicts shipping costs before the route is planned, deployed at Move Intermodal.
 **Page:** move.html
 
 ---
@@ -142,7 +142,7 @@ Project: AIDA document intelligence system at Equans.
 ## Writing
 
 ### The PDFs were not what I expected
-**Year:** 2024
+**Year:** 2026
 **Excerpt:** On building a document intelligence system and discovering that real-world PDFs bear almost no resemblance to the clean inputs your model was trained on.
 **Page:** post-pdf.html
 
@@ -150,7 +150,7 @@ Project: AIDA document intelligence system at Equans.
 
 ## Contact
 
-**Email:** shanoomes270@gmail.com
+**Email:** shanoomes@gmail.com
 **LinkedIn:** https://www.linkedin.com/in/shan-oomes
 **GitHub:** https://github.com/ShanToa
 

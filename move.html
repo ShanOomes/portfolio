@@ -3,20 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reinforcement Learning Scheduler · Shan Oomes</title>
-  <meta name="description" content="RL-based scheduling agent that optimises resource allocation for event logistics under dynamic constraints, built for Move Agency. Python, reinforcement learning." />
+  <title>Freight Cost Prediction for Move Intermodal · Shan Oomes</title>
+  <meta name="description" content="Machine learning model that predicts intermodal shipping costs before routes are planned. Team project for Move Intermodal, deployed in Snowflake." />
   <meta name="author" content="Shan Oomes" />
   <link rel="canonical" href="https://shanoomes.nl/move.html" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta property="og:type"        content="article" />
   <meta property="og:url"         content="https://shanoomes.nl/move.html" />
-  <meta property="og:title"       content="Reinforcement Learning Scheduler · Shan Oomes" />
-  <meta property="og:description" content="RL-based scheduling agent that optimises resource allocation for event logistics under dynamic constraints." />
+  <meta property="og:title"       content="Freight Cost Prediction for Move Intermodal · Shan Oomes" />
+  <meta property="og:description" content="Machine learning model that predicts intermodal shipping costs before routes are planned. Team project for Move Intermodal, deployed in Snowflake." />
   <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
   <meta name="twitter:card"        content="summary_large_image" />
-  <meta name="twitter:title"       content="Reinforcement Learning Scheduler · Shan Oomes" />
-  <meta name="twitter:description" content="RL-based scheduling agent that optimises resource allocation for event logistics under dynamic constraints." />
+  <meta name="twitter:title"       content="Freight Cost Prediction for Move Intermodal · Shan Oomes" />
+  <meta name="twitter:description" content="Machine learning model that predicts intermodal shipping costs before routes are planned. Team project for Move Intermodal, deployed in Snowflake." />
   <meta name="twitter:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Freight Cost Prediction for Move Intermodal",
+    "description": "Machine learning model that predicts intermodal shipping costs before routes are planned. Team project for Move Intermodal, deployed in Snowflake.",
+    "image": "https://shanoomes.nl/assets/og-image.png",
+    "author": {
+      "@type": "Person",
+      "name": "Shan Oomes",
+      "url": "https://shanoomes.nl/"
+    },
+    "url": "https://shanoomes.nl/move.html",
+    "mainEntityOfPage": "https://shanoomes.nl/move.html"
+  }
+  </script>
+
   <script>
     (function () {
       try {
@@ -110,23 +127,23 @@
     </nav>
   </div>
 
+  <main id="main">
   <section class="project-header section">
     <div class="container">
       <p class="caption" style="margin-bottom: var(--space-3);">
         <a href="index.html#work" class="back-link">← Work</a>
       </p>
-      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">Move Agency · 2023</p>
-      <h1 style="margin-bottom: var(--space-4);">Reinforcement Learning Scheduler</h1>
+      <p class="caption" style="color: var(--color-text-muted); margin-bottom: var(--space-2);">Move Intermodal · Team project</p>
+      <h1 style="margin-bottom: var(--space-4);">Predicting freight costs before the route is planned</h1>
       <p style="max-width: var(--max-width-text); margin-bottom: var(--space-6);">
-        An RL agent trained in simulation to optimise crew and equipment scheduling for
-        large-scale event logistics — handling dynamic constraints that make the problem
-        too complex for rule-based approaches.
+        A machine learning model that estimates shipping costs in real time, built with a
+        team for Move Intermodal and deployed in the company's Snowflake environment.
       </p>
       <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
-        <span class="caption" style="border: var(--border); padding: 6px 12px;">Reinforcement Learning</span>
-        <span class="caption" style="border: var(--border); padding: 6px 12px;">Python</span>
-        <span class="caption" style="border: var(--border); padding: 6px 12px;">Simulation</span>
-        <span class="caption" style="border: var(--border); padding: 6px 12px;">Optimisation</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Machine Learning</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Cost Prediction</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Snowflake</span>
+        <span class="caption" style="border: var(--border); padding: 6px 12px;">Logistics</span>
       </div>
     </div>
   </section>
@@ -135,7 +152,9 @@
 
   <section class="section section--secondary">
     <div class="container">
-      <img src="assets/move-diagram.svg" alt="RL scheduler architecture and training loop diagram" style="width: 100%; max-width: 900px; margin-inline: auto; display: block;" loading="lazy" />
+      <div class="diagram-scroll" tabindex="0" role="region" aria-label="Project diagram">
+        <img src="assets/move-diagram.svg" alt="Diagram: shipment data feeds a machine learning model in Snowflake, which gives planners, sales and finance real-time cost predictions" style="width: 100%; max-width: 900px; margin-inline: auto; display: block;" loading="lazy" />
+      </div>
     </div>
   </section>
 
@@ -148,73 +167,41 @@
         <div class="project-module__block fade-up">
           <h2>Context</h2>
           <p>
-            Move Agency coordinates logistics for large events — festivals, product launches,
-            stadium events. Scheduling the right crew members to the right tasks at the right
-            times involves dozens of constraints simultaneously: skill requirements per task,
-            crew availability windows, equipment dependencies, travel time between locations,
-            and hard deadlines tied to show schedules.
-          </p>
-          <p>
-            The existing process was manual, handled by experienced logistics coordinators.
-            It worked, but it scaled poorly and produced schedules that, while valid, often
-            left slack time and missed efficiency optimisations that a human planner under
-            time pressure wouldn't catch.
+            Move Intermodal estimated its shipping costs by hand. The estimates were accurate, but the
+            work took a lot of time and was often finished only weeks after the month had ended.
+            Until then, planners had no current view of costs, which made it easier to price a
+            shipment wrongly.
           </p>
         </div>
 
         <div class="project-module__block fade-up">
           <h2>Challenge</h2>
           <p>
-            Crew scheduling with this many simultaneous constraints is NP-hard. Classical
-            optimisation approaches (integer programming, constraint satisfaction) can find
-            optimal solutions but become intractably slow as the problem size grows. The goal
-            was a system that could produce good — not necessarily optimal — schedules fast
-            enough to be useful during live planning sessions.
+            The predictions were needed before a shipment's route had been planned. At that point much
+            of what determines the final cost is still unknown, so the model had to work with limited
+            information and a lot of uncertainty.
           </p>
         </div>
 
         <div class="project-module__block fade-up">
-          <h2>What I built</h2>
+          <h2>What we built</h2>
           <p>
-            A simulation environment modelling the scheduling problem as a Markov Decision
-            Process, with a Proximal Policy Optimisation (PPO) agent trained against it:
+            Over six months, our team worked closely with Move Intermodal to design and build a machine
+            learning model that predicts the cost of future shipments.
           </p>
-          <ol style="padding-left: var(--space-3); line-height: var(--leading-body);">
-            <li style="margin-bottom: var(--space-2);"><strong>Environment</strong> — Custom Gym environment encoding tasks, crew members, constraints, and a time horizon. Actions = assigning a crew member to a task at a given time slot. Reward = schedule efficiency score minus constraint violations.</li>
-            <li style="margin-bottom: var(--space-2);"><strong>Agent</strong> — PPO with a small MLP policy network. Trained over 2M timesteps on randomised problem instances drawn from historical event data.</li>
-            <li><strong>Output</strong> — The trained agent produces a draft schedule in under a second for typical problem sizes. Coordinators review and adjust; the system handles the initial allocation that previously took 30–45 minutes.</li>
-          </ol>
-          <p style="margin-top: var(--space-3); font-style: italic; color: var(--color-text-muted);">
-            Note: the agent was evaluated in simulation. Deployment in live production scheduling
-            was outside the scope of this project.
+          <p>
+            It runs inside Snowflake, the platform the company already used. Monitoring and regular
+            retraining happen there too, so the model can keep up as costs change. Planners, sales and
+            finance all work from the same predictions.
           </p>
         </div>
 
         <div class="project-module__block fade-up">
           <h2>Key results</h2>
           <p>
-            In simulation benchmarks against historical schedules, the RL agent produced solutions
-            with 12–18% better crew utilisation and significantly fewer constraint violations than
-            the baseline greedy heuristic. On large problem instances (50+ crew, 200+ task slots),
-            it outperformed simulated annealing in solution quality within equivalent time budgets.
-          </p>
-        </div>
-
-        <div class="project-module__block fade-up">
-          <h2>What I learned</h2>
-          <p>
-            Reward shaping is the hardest part of RL in practice. The first reward function I
-            designed produced an agent that learned to avoid constraint violations by... not
-            assigning anyone to anything. Zero violations, zero utility. Getting the reward signal
-            right required understanding what "good" looks like from the domain expert's perspective
-            and encoding that into a function that the agent could actually learn from.
-          </p>
-          <p>
-            I also learned the limits of simulation-to-real transfer. The agent performs well on
-            problem instances that look like its training distribution. When coordinators described
-            edge cases from real events — a crew member going home sick mid-event, a stage delayed
-            by two hours — the agent struggled. Handling distributional shift properly would require
-            either a more diverse training set or a different architecture.
+            The model reached over 90% accuracy on real-time predictions. According to the company's
+            CFO, it produces about 15,000 cost line predictions a week on average, and replaces an
+            estimate that used to arrive two weeks after the month had closed.
           </p>
         </div>
 
@@ -223,6 +210,8 @@
   </section>
 
   <hr class="divider" />
+
+  </main>
 
   <footer class="footer">
     <div class="container footer__inner">

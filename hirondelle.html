@@ -132,6 +132,7 @@
     </nav>
   </div>
 
+  <main id="main">
   <section class="project-header section">
     <div class="container">
       <p class="caption" style="margin-bottom: var(--space-3);">
@@ -160,7 +161,7 @@
 
   <section class="section section--secondary">
     <div class="container">
-      <img src="assets/hirondelle-preview.jpg" alt="Vakantiehuis Hirondelle homepage — a stone fermette surrounded by daisies in Picardie" style="width: 100%; max-width: 900px; margin-inline: auto; display: block; border: var(--border);" loading="lazy" />
+      <img src="assets/hirondelle-preview.webp" alt="Vakantiehuis Hirondelle homepage — a stone fermette surrounded by daisies in Picardie" style="width: 100%; max-width: 900px; margin-inline: auto; display: block; border: var(--border);" loading="lazy" />
     </div>
   </section>
 
@@ -205,7 +206,7 @@
           <ol style="padding-left: var(--space-3); line-height: var(--leading-body);">
             <li style="margin-bottom: var(--space-2);"><strong>A lean custom stack</strong> — static HTML, Tailwind CSS compiled down to the classes actually used, and a single Leaflet map script. No render-blocking JavaScript on the critical path.</li>
             <li style="margin-bottom: var(--space-2);"><strong>Technical SEO</strong> — unique titles and meta descriptions per page, canonical URLs, a Dutch <code>lang="nl"</code> document, Open Graph for social shares, a clean sitemap, and sensible heading hierarchy.</li>
-            <li style="margin-bottom: var(--space-2);"><strong>Rich structured data</strong> — <code>schema.org/VacationRental</code> markup telling Google exactly what this listing is (capacity, bedrooms, amenities, location, price range), plus a <code>FAQPage</code> block that qualifies the site for FAQ-rich results on the search page.</li>
+            <li style="margin-bottom: var(--space-2);"><strong>Rich structured data</strong> — <code>schema.org/VacationRental</code> markup telling Google exactly what this listing is (capacity, bedrooms, amenities, location, price range), plus a <code>FAQPage</code> block with the questions guests ask most.</li>
             <li style="margin-bottom: var(--space-2);"><strong>Booking section</strong> — a mobile-first booking block with clear pricing, availability and a direct-contact CTA. No funnel through a third party; the visitor's first message lands in our own inbox.</li>
             <li><strong>GDPR-first analytics</strong> — a consent banner with explicit accept / decline, Google Analytics gated behind consent, and no third-party ad trackers. Analytics is there to inform decisions, not to retarget.</li>
           </ol>
@@ -239,9 +240,8 @@
           <p>
             <a href="https://vakantiehuishirondelle.nl/" rel="noopener">vakantiehuishirondelle.nl</a>
             is live. The site ships fast, is fully indexed, and gives us a direct channel that doesn't
-            route through an aggregator. Whether and how often it earns FAQ rich results in Google is
-            up to Google — the markup is in place and the pages are structured to be eligible, which
-            is as much as a site can do from its own side.
+            route through an aggregator. The structured data describes
+            the listing precisely; how Google chooses to show it is up to Google.
           </p>
         </div>
 
@@ -265,6 +265,8 @@
   </section>
 
   <hr class="divider" />
+
+  </main>
 
   <footer class="footer">
     <div class="container footer__inner">

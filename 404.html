@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found · Shan Oomes</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/design-tokens.css" />
+  <link rel="stylesheet" href="/main.css" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5ZX4SS5R6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V5ZX4SS5R6');
+  </script>
+</head>
+<body>
+
+  <div class="announcement-bar">
+    <span>Open to opportunities</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar__inner">
+      <a href="/" class="navbar__logo">Shan Oomes</a>
+      <nav class="navbar__links" aria-label="Primary navigation">
+        <a href="/#work"    class="navbar__link">Work</a>
+        <a href="/#about"   class="navbar__link">About</a>
+        <a href="/#skills"  class="navbar__link">Skills</a>
+        <a href="/#writing" class="navbar__link">Writing</a>
+        <a href="/#contact" class="navbar__link">Contact</a>
+      </nav>
+      <button
+        class="theme-toggle"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+        type="button"
+      >
+        <span class="theme-toggle__track">
+          <span class="theme-toggle__circle theme-toggle__circle--a">
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__circle theme-toggle__circle--b">
+            <svg class="theme-toggle__svg theme-toggle__svg--moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <svg class="theme-toggle__svg theme-toggle__svg--sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3v2m0 14v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <button
+        class="navbar__hamburger"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        type="button"
+      >
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="navbar__mobile-menu" id="mobile-menu" aria-hidden="true">
+    <nav>
+      <a href="/#work"    class="navbar__mobile-link">Work</a>
+      <a href="/#about"   class="navbar__mobile-link">About</a>
+      <a href="/#skills"  class="navbar__mobile-link">Skills</a>
+      <a href="/#writing" class="navbar__mobile-link">Writing</a>
+      <a href="/#contact" class="navbar__mobile-link">Contact</a>
+    </nav>
+  </div>
+
+  <!-- POST HEADER -->
+  <main id="main">
+  <section class="post-header section">
+    <div class="container" style="max-width: var(--max-width-text); margin-inline: auto;">
+      <h1 style="margin-bottom: var(--space-4);">Page not found</h1>
+      <p style="margin-bottom: var(--space-5);">This page does not exist, or it has moved.</p>
+      <a href="/" class="btn btn-primary">Back to the home page</a>
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__copy caption">© 2026 Shan Oomes</span>
+      <span class="footer__domain caption">shanoomes.nl</span>
+    </div>
+  </footer>
+
+  <script src="/main.js"></script>
+</body>
+</html>
