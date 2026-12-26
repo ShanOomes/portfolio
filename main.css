@@ -1660,7 +1660,8 @@
   margin-top: var(--space-1);
 }
 
-/* Street drawing on dormer-risk.html: homes that see more of the dormer stand out more */
+/* Drawings on the project pages. Four tones: .non light, .ang mid, .str dark, .own the red subject.
+   Faces: r top, w front, s side, g detail. Street on dormer-risk.html, others per project. */
 .street-section {
   padding-top: 0;
 }
@@ -1752,6 +1753,30 @@
 .street-view .line-ang { fill: none; stroke: var(--color-accent-red); stroke-width: 1; stroke-dasharray: 4 5; }
 .street-view .dot-str,
 .street-view .dot-ang { fill: var(--color-accent-red); }
+
+/* Extra parts used by the other project drawings */
+.street-view .ln { fill: none; stroke-width: 0.5; }
+.street-view .own .ln { stroke: #FFD9D2; stroke-width: 0.8; }
+.street-view .hit { fill: var(--color-accent-red); stroke: none; }
+.street-view .str .hi { fill: var(--sv-n-r); stroke: none; }
+.street-view .scr { fill: var(--sv-n-g); stroke: none; }
+.street-view .str .scr { fill: var(--sv-s-s); }
+.street-view .sleeper,
+.street-view .tick,
+.street-view .pad { fill: var(--sv-road); stroke: none; }
+.street-view .tick { fill: var(--sv-edge); }
+.street-view .rail { fill: none; stroke-width: 1.5; }
+.street-view .daisy circle { fill: var(--sv-tree); stroke: var(--sv-edge); stroke-width: 0.5; }
+.street-view .daisy .eye { fill: var(--sv-edge); stroke: none; }
+
+.project-module__block p + .diagram-scroll,
+.project-module__block p + img { margin-top: var(--space-4); }
+
+.street-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
 
 .street-legend {
   display: flex;
