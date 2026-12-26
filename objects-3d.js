@@ -128,6 +128,22 @@
 
   const LINES = [[0.14, 0.76, 0.42, 0.06], [0.14, 0.6, 0.72, 0.045], [0.14, 0.48, 0.72, 0.045], [0.14, 0.36, 0.72, 0.045], [0.14, 0.24, 0.4, 0.045]];
 
+  // GitHub's cat, on a disc with a radius of 44
+  const CAT = [
+      [-13.9, -41.7], [-12, -41.6], [-10.9, -40], [-11, -31.5], [-17.5, -31.9], [-22.5, -30.4], [-24.8, -28.1], [-28.4, -21.8], [-32.2, -18.3],
+      [-32.2, -17.7], [-31, -17.2], [-27.8, -17.7], [-25.2, -19.6], [-21, -24.7], [-18.7, -25.9], [-16.1, -26.4], [-11, -25.4], [-9.7, -21.8],
+      [-8.2, -19.7], [-15.9, -17.7], [-20.5, -15.3], [-24.2, -11.6], [-26.6, -6.9], [-27.7, -1.8], [-27.9, 4.1], [-26.6, 9.2], [-23.5, 14.2],
+      [-24.3, 20], [-23, 25.8], [-17.9, 25], [-10.9, 21.3], [-5.1, 22.4], [0.1, 22.8], [5.4, 22.4], [11.1, 21.3], [16.9, 24.5],
+      [21.9, 25.9], [23.2, 25.8], [24.4, 21.3], [24.4, 17.4], [23.7, 14.2], [26.2, 10.4], [27.8, 6.1], [27.9, -1.8], [26.1, -8.7],
+      [22.3, -14], [16.7, -17.4], [8.4, -19.4], [10.1, -22.4], [10.9, -25.5], [11, -40], [12.1, -41.6], [14, -41.7]
+  ];
+
+  // The same drawing on the front and the back of a flat object; the back one is mirrored
+  function print(p, ink, points, z0, z1) {
+    p.faces[0].marks.push({ ink: ink, points: points.map(function (q) { return [q[0], q[1], z1]; }) });
+    p.faces[1].marks.push({ ink: ink, points: points.map(function (q) { return [-q[0], q[1], z0]; }) });
+  }
+
   const make = {
     documents: function (tone) {
       const page = function (y, turn, h) {
@@ -220,6 +236,42 @@
       mark(w, 0, [[0, 0.86, 1, 0.14], [0.07, 0.42, 0.4, 0.32], [0.55, 0.66, 0.36, 0.06], [0.55, 0.54, 0.36, 0.06], [0.55, 0.42, 0.22, 0.06], [0.07, 0.12, 0.4, 0.2], [0.55, 0.12, 0.36, 0.2]], 'soft');
       return [w];
     },
+    envelope: function (tone) {
+      const e = box(-64, -42, -7, 128, 84, 14, tone);
+      print(e, 'soft', [[-62, 40], [0, -8], [62, 40]], -7, 7);                                     // the flap
+      print(e, 'edge', [[-62, 41], [-58, 41], [0, -4], [58, 41], [62, 41], [0, -8]], -7, 7);
+      print(e, 'red', circle(0, -6, 12, 18), -7, 7);                                               // and its seal
+      return [e];
+    },
+    linkedin: function (tone) {
+      const outline = [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(function (c, i) {
+        return [0, 1, 2, 3].map(function (k) {
+          const a = (i + k / 3) * FULL / 4;
+          return [c[0] * 34 + 12 * Math.cos(a), c[1] * 34 + 12 * Math.sin(a)];
+        });
+      });
+      const tile = slab(outline, -10, 10, tone);
+      print(tile, 'pale', circle(-23, 23, 7, 14), -10, 10);
+      print(tile, 'pale', [[-29, -28], [-17, -28], [-17, 11], [-29, 11]], -10, 10);
+      print(tile, 'pale', [[-8, -28], [4, -28], [4, -6], [6, 0], [11, 2], [16, 0], [18, -6], [18, -28], [30, -28], [30, -3],
+        [28, 6], [22, 11], [14, 12], [8, 10], [4, 6], [4, 11], [-8, 11]], -10, 10);
+      return [tile];
+    },
+    github: function (tone) {
+      const disc = slab(circle(0, 0, 46, 32), -10, 10, tone);
+      disc.smooth = 2;
+      print(disc, 'sign', CAT, -10, 10);
+      return [disc];
+    },
+    cap: function (tone) {
+      const head = lay(slab(circle(0, 0, 33, 24), -24, 14, tone));
+      head.smooth = 1;
+      const board = box(-56, 14, -56, 112, 8, 112, tone);
+      mark(board, 4, [[0.49, 0.47, 0.51, 0.05]], 'red');            // the cord, from the middle to the edge
+      board.lift = 10;
+      const tassel = box(56, -22, -4, 7, 44, 8, 'red');
+      return [head, board, tassel];
+    },
     die: function (tone) {
       const d = box(-38, -38, -38, 76, 76, 76, tone);
       const pips = [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]],
@@ -290,7 +342,7 @@
     paper = v('--color-bg');
     tones = {
       light: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-edge'), line: 1, red: red, pale: pale },
-      dark: { lit: v('--sv-s-r'), mid: v('--sv-s-w'), dim: v('--sv-s-s'), soft: v('--sv-s-g'), edge: v('--sv-str-edge'), line: 1, red: red, pale: pale },
+      dark: { lit: v('--sv-s-r'), mid: v('--sv-s-w'), dim: v('--sv-s-s'), soft: v('--sv-s-g'), sign: v('--sv-n-r'), edge: v('--sv-str-edge'), line: 1, red: red, pale: pale },
       own: { lit: v('--sv-n-r'), mid: v('--sv-n-w'), dim: v('--sv-n-s'), soft: v('--sv-n-g'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale },   // a light object that has to stand out
       red: { lit: red, mid: rgb('#D91B00'), dim: rgb('#A81500'), soft: rgb('#A81500'), edge: v('--sv-own-edge'), line: 1.7, red: red, pale: pale }
     };
@@ -590,6 +642,7 @@
 
   // What stands where. The key is a file name; "" is the home page.
   // Per object: name, tone, size. The first one stands at the right end of the shelf.
+  // A fourth value names the link in that section that the object belongs to.
   const TITLE = '.street-section', NEXT = '.related h2';
   const SHELVES = {
     '': [
@@ -597,15 +650,15 @@
       ['.project-card[href="move.html"] .project-card__img-wrap', 'top', [['container', 'red', 0.75], ['cube', 'dark', 1.6]]],
       ['.project-card[href="dormer-risk.html"] .project-card__img-wrap', 'top', [['house', 'own', 0.83], ['cube', 'red', 1.6]]],
       ['.work__more', 'top', [['plant', 'dark', 0.7], ['television', 'own', 0.62], ['house', 'own', 0.6]]],
-      ['.about h2', 'bottom', [['camera', 'dark', 0.78]]],
+      ['.about h2', 'bottom', [['cap', 'dark', 0.85]]],
       ['.skills h2', 'bottom', [['chart', 'own', 0.78], ['database', 'dark', 0.69]]],
       ['.article-card[href="post-expansions.html"]', 'top', [['die', 'red', 0.62], ['die', 'own', 0.47]]],
       ['.article-card[href="post-pdf.html"]', 'top', [['documents', 'own', 0.78]]],
-      ['.contact h2', 'bottom', [['bubble', 'red', 0.78], ['browser', 'own', 0.65]]]
+      ['.contact h2', 'bottom', [['github', 'dark', 0.8, '[href*="github.com"]'], ['linkedin', 'red', 0.78, '[href*="linkedin.com"]'], ['envelope', 'own', 0.8, '[href^="mailto:"]']]]
     ],
     'aida.html': [
       [TITLE, 'top', [['bubble', 'red', 1.15], ['documents', 'own', 0.95], ['documents', 'dark', 0.6]]],
-      ['h2:Key results', 'bottom', [['database', 'dark', 0.6]]]
+      ['h2:Key results', 'bottom', [['chart', 'own', 0.6]]]
     ],
     'move.html': [
       [TITLE, 'top', [['container', 'red', 1.05], ['container', 'own', 0.8], ['cube', 'dark', 2]]],
@@ -620,18 +673,18 @@
       ['h2:Key results', 'bottom', [['chart', 'own', 0.6]]]
     ],
     'banijay.html': [
-      [TITLE, 'top', [['television', 'own', 1.1], ['bubble', 'red', 0.8], ['chart', 'dark', 0.65]]],
-      ['h2:Key results', 'bottom', [['database', 'dark', 0.6]]]
+      [TITLE, 'top', [['television', 'own', 1.1], ['bubble', 'red', 0.8], ['database', 'dark', 0.65]]],
+      ['h2:Key results', 'bottom', [['chart', 'own', 0.6]]]
     ],
     'hirondelle.html': [
       [TITLE, 'top', [['house', 'own', 1.15], ['browser', 'dark', 0.85]]],
-      ['h2:Key decisions', 'bottom', [['camera', 'red', 0.6]]]
+      ['h2:Key decisions', 'bottom', [['browser', 'own', 0.6]]]
     ],
     'post-pdf.html': [['.post-header .container', 'bottom', [['documents', 'own', 0.8], ['documents', 'dark', 0.55]]]],
     'post-expansions.html': [['.post-header .container', 'bottom', [['die', 'red', 0.72], ['die', 'own', 0.55], ['die', 'dark', 0.42]]]],
     'cv.html': [
       ['.cv-page h2', 'bottom', [['browser', 'own', 0.72], ['documents', 'dark', 0.6]]],
-      ['.cv-content__next', 'bottom', [['database', 'red', 0.55]]]
+      ['.cv-content__next', 'bottom', [['cap', 'dark', 0.7]]]
     ],
     '404.html': [['.post-header .container', 'bottom', [['house', 'own', 0.75], ['cube', 'red', 1.6]]]]
   };
@@ -644,7 +697,8 @@
   const STANCE = {
     bubble: [-50, 72, 0.12, -0.42], documents: [-34, 66, 0.4, -0.5], container: [-33, 96, 0.3, 0.55], house: [-46, 68, 0.3, -0.7],
     plant: [-54, 66, 0.3, 0.3], television: [-52, 78, 0.16, -0.4], camera: [-28, 56, 0.24, -0.55], chart: [-48, 72, 0.26, -0.45],
-    database: [-46, 46, 0.3, 0], browser: [-48, 74, 0.1, -0.45], die: [-38, 54, 0.4, -0.6], cube: [-10, 14, 0.4, -0.6]
+    database: [-46, 46, 0.3, 0], browser: [-48, 74, 0.1, -0.45], die: [-38, 54, 0.4, -0.6],
+    envelope: [-42, 70, 0.12, -0.35], linkedin: [-46, 52, 0.12, -0.4], github: [-46, 52, 0.12, -0.35], cap: [-24, 78, 0.42, -0.6], cube: [-10, 14, 0.4, -0.6]
   };
 
   const layer = document.createElement('div');
@@ -688,6 +742,10 @@
           homing: false, wait: 0, held: false
         };
         shelved.push(p);
+        const own = o[3] && shelf.parentNode.querySelector(o[3]);
+        if (own) own.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'mouse') jump(p, 380, p.side * 6.6);
+        });
         listenTo(p);
       });
       // pointing at a project or article wakes up its own objects
