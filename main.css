@@ -285,6 +285,15 @@
   background-image: url("assets/hero-dark.svg");
 }
 
+/* Smaller windows: keep the drawing clear of the text */
+@media (min-width: 769px) and (max-width: 1200px) {
+  .hero__drawing {
+    width: 58%;
+    background-position: 58% 50%;
+  }
+}
+
+
 /* Scrolling grid — base layer (always visible, very subtle dark lines) */
 .hero__grid-base {
   position: absolute;
@@ -370,6 +379,13 @@
 .hero__cta {
   margin-top: var(--space-6);
   animation: hero-fade-up 0.65s ease-out 0.80s both;
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+  .hero__label,
+  .hero__sub {
+    max-width: min(420px, 44vw);
+  }
 }
 
 /* Reduce motion — disable grid scroll + stagger */
