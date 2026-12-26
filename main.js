@@ -68,6 +68,7 @@
     mobileMenu.classList.remove('is-open');
     mobileMenu.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    updateHeader();
   }
 
   if (hamburger) {
@@ -139,6 +140,25 @@
 
   window.addEventListener('scroll', setActiveLink, { passive: true });
   setActiveLink();
+
+
+  /* ----------------------------------------------------------
+     CLEAR HEADER
+     On the home page the header has no glass until content
+     scrolls under it. The open mobile menu always gets glass.
+  ---------------------------------------------------------- */
+
+  const navbar = document.querySelector('.navbar');
+
+  function updateHeader() {
+    if (!navbar || !document.querySelector('.hero')) return;
+    const menuOpen = hamburger && hamburger.classList.contains('is-open');
+    navbar.classList.toggle('is-clear', window.scrollY < 40 && !menuOpen);
+  }
+
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  if (hamburger) hamburger.addEventListener('click', updateHeader);
+  updateHeader();
 
 
   /* ----------------------------------------------------------
