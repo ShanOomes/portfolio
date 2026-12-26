@@ -2072,3 +2072,78 @@
     padding: var(--space-4) var(--space-3);
   }
 }
+
+
+/* ============================================================
+   READ NEXT
+   Two links at the end of every project page and article
+============================================================ */
+
+.related__list {
+  max-width: 900px;
+}
+
+
+/* ============================================================
+   CV PAGE
+   cv.html holds the CV; the panel on the home page loads it
+============================================================ */
+
+.cv-page .container {
+  max-width: 900px;
+  margin-inline: 0;
+}
+
+.cv-content__next {
+  margin-top: var(--space-8);
+}
+
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-5);
+  font-size: var(--text-sm);
+  max-width: none;
+}
+
+.cv-contact a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media print {
+  /* always dark text on white paper, also when the site is in dark mode */
+  :root,
+  [data-theme="dark"] {
+    --color-bg: #FFFFFF;
+    --color-bg-secondary: #FFFFFF;
+    --color-text: #000000;
+    --color-text-muted: #555555;
+    --color-near-black: #111111;
+    --color-accent: #1400FF;
+  }
+
+  .announcement-bar,
+  .navbar,
+  .navbar__mobile-menu,
+  .footer,
+  .divider,
+  .back-link,
+  .cv-print {
+    display: none !important;
+  }
+
+  .section {
+    padding-block: 0 var(--space-3);
+  }
+
+  .cv-timeline__item {
+    break-inside: avoid;
+    padding-bottom: var(--space-3);
+  }
+
+  .cv-page h2 {
+    break-after: avoid;
+  }
+}

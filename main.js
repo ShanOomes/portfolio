@@ -199,8 +199,39 @@
     if (cvTrigger) cvTrigger.focus();
   }
 
-  if (cvTrigger) {
-    cvTrigger.addEventListener('click', openCvModal);
+  // The CV text lives in cv.html, so there is one version to keep up to date.
+  // Without JavaScript, or if loading fails, the link simply opens that page.
+  function loadCv() {
+    const target = document.querySelector('.cv-modal__content');
+    if (!target || target.dataset.loaded) return Promise.resolve();
+    return fetch('cv.html')
+      .then(function (res) {
+        if (!res.ok) throw new Error('CV page returned ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        const cv = new DOMParser().parseFromString(text, 'text/html').querySelector('#cv-content');
+        if (!cv) throw new Error('CV content missing');
+        const link = document.createElement('p');
+        link.className = 'cv-contact';
+        link.innerHTML = '<a href="cv.html">Open as a page or save as PDF</a>';
+        target.replaceChildren(link, ...cv.children);
+        target.dataset.loaded = 'true';
+      });
+  }
+
+  if (cvTrigger && cvModal) {
+    cvTrigger.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      openCvModal();
+      loadCv().catch(function () { window.location.href = 'cv.html'; });
+    });
+  }
+
+  const cvPrint = document.querySelector('.cv-print');
+  if (cvPrint) {
+    cvPrint.addEventListener('click', function () { window.print(); });
   }
 
   if (cvClose) {

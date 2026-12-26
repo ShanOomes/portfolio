@@ -8,24 +8,28 @@
   <meta name="author" content="Shan Oomes" />
   <link rel="canonical" href="https://shanoomes.nl/aida.html" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <meta property="og:type"        content="article" />
   <meta property="og:url"         content="https://shanoomes.nl/aida.html" />
   <meta property="og:title"       content="AIDA: RAG Assistant for Engineering Documents · Shan Oomes" />
   <meta property="og:description" content="A RAG system that answers engineers' questions about technical documentation, with sources. Graduation project at Equans using SBERT, FAISS and Azure." />
-  <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <meta property="og:image"       content="https://shanoomes.nl/assets/og/aida.png" />
+  <meta property="og:image:width"  content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:title"       content="AIDA: RAG Assistant for Engineering Documents · Shan Oomes" />
   <meta name="twitter:description" content="A RAG system that answers engineers' questions about technical documentation, with sources. Graduation project at Equans using SBERT, FAISS and Azure." />
-  <meta name="twitter:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <meta name="twitter:image"       content="https://shanoomes.nl/assets/og/aida.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "AIDA: RAG Assistant for Engineering Documents",
     "description": "A RAG system that answers engineers' questions about technical documentation, with sources. Graduation project at Equans using SBERT, FAISS and Azure.",
-    "image": "https://shanoomes.nl/assets/og-image.png",
+    "image": "https://shanoomes.nl/assets/og/aida.png",
     "author": {
       "@type": "Person",
+      "@id": "https://shanoomes.nl/#person",
       "name": "Shan Oomes",
       "url": "https://shanoomes.nl/"
     },
@@ -45,9 +49,8 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/playfair-display-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/inter-latin-300.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="design-tokens.css" />
   <link rel="stylesheet" href="main.css" />
 
@@ -328,7 +331,7 @@
             rather than a separate tool — reducing the adoption barrier significantly.
           </p>
           <div class="diagram-scroll" tabindex="0" role="region" aria-label="Project diagram">
-            <img src="assets/aida-diagram.svg" alt="AIDA system architecture diagram" style="width: 100%; max-width: 900px; display: block;" loading="lazy" />
+            <img src="assets/aida-diagram.svg" width="900" height="200" alt="AIDA system architecture diagram" style="width: 100%; max-width: 900px; display: block;" loading="lazy" />
           </div>
         </div>
 
@@ -367,6 +370,30 @@
   </section>
 
   <hr class="divider" />
+
+  <section class="section related">
+    <div class="container">
+      <h2>Read next</h2>
+      <div class="related__list">
+        <a href="post-pdf.html" class="work-row">
+          <span class="caption">Article</span>
+          <span class="work-row__body">
+            <span class="work-row__title">The PDFs were not what I expected</span>
+            <span class="work-row__desc">What real documents did to a system tested on clean ones.</span>
+          </span>
+          <span class="work-row__icon" aria-hidden="true">→</span>
+        </a>
+        <a href="move.html" class="work-row">
+          <span class="caption">Project</span>
+          <span class="work-row__body">
+            <span class="work-row__title">Freight Cost Prediction</span>
+            <span class="work-row__desc">Shipping costs predicted before the route is planned.</span>
+          </span>
+          <span class="work-row__icon" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
   </main>
 

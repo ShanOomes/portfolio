@@ -13,6 +13,7 @@
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
   <!-- Open Graph -->
   <meta property="og:type"        content="website" />
@@ -20,6 +21,8 @@
   <meta property="og:title"       content="Shan Oomes — Data Science & AI Portfolio" />
   <meta property="og:description" content="Shan Oomes builds machine learning and AI systems for messy, real-world data. MSc student at JADS, web developer at Kwalitiv. See projects and CV." />
   <meta property="og:image"       content="https://shanoomes.nl/assets/og-image.png" />
+  <meta property="og:image:width"  content="1200" />
+  <meta property="og:image:height" content="630" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary_large_image" />
@@ -31,29 +34,52 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Shan Oomes",
-    "url": "https://shanoomes.nl/",
-    "image": "https://shanoomes.nl/assets/shan-oomes.webp",
-    "jobTitle": "Web Developer",
-    "worksFor": {
-      "@type": "Organization",
-      "name": "Kwalitiv"
-    },
-    "alumniOf": [
+    "@graph": [
       {
-        "@type": "CollegeOrUniversity",
-        "name": "Breda University of Applied Sciences"
+        "@type": "WebSite",
+        "@id": "https://shanoomes.nl/#website",
+        "name": "Shan Oomes",
+        "url": "https://shanoomes.nl/",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://shanoomes.nl/#person"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://shanoomes.nl/#person",
+        "name": "Shan Oomes",
+        "url": "https://shanoomes.nl/",
+        "image": "https://shanoomes.nl/assets/shan-oomes.webp",
+        "description": "MSc Data Science student at JADS and web developer at Kwalitiv, building machine learning and AI systems.",
+        "jobTitle": "Web Developer",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Kwalitiv"
+        },
+        "alumniOf": [
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "Breda University of Applied Sciences"
+          }
+        ],
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Jheronimus Academy of Data Science (JADS)"
+        },
+        "knowsAbout": [
+          "Data Science",
+          "Artificial Intelligence",
+          "Machine Learning",
+          "NLP",
+          "Computer Vision",
+          "Python"
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/in/shan-oomes",
+          "https://github.com/ShanToa"
+        ]
       }
-    ],
-    "affiliation": {
-      "@type": "CollegeOrUniversity",
-      "name": "Jheronimus Academy of Data Science (JADS)"
-    },
-    "knowsAbout": ["Data Science", "Artificial Intelligence", "Machine Learning", "NLP", "Computer Vision", "Python"],
-    "sameAs": [
-      "https://www.linkedin.com/in/shan-oomes",
-      "https://github.com/ShanToa"
     ]
   }
   </script>
@@ -70,10 +96,9 @@
     })();
   </script>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <!-- Fonts -->
+  <link rel="preload" href="assets/fonts/playfair-display-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/inter-latin-300.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="design-tokens.css" />
@@ -359,9 +384,7 @@
             I'm looking for in my next role.
           </p>
 
-          <button class="btn btn-primary about__cv-cta cv-trigger" type="button">
-            View CV
-          </button>
+          <a href="cv.html" class="btn btn-primary about__cv-cta cv-trigger">View CV</a>
         </div>
 
       </div>
@@ -528,160 +551,7 @@
       <button class="cv-modal__close" aria-label="Close CV" type="button">&#x2715;</button>
 
       <div class="cv-modal__content">
-        <h3 style="margin-bottom: var(--space-4);">Experience</h3>
-
-        <div class="cv-timeline">
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">June 2026 – Current · Part-time · Hybrid</span>
-              <h3 class="cv-timeline__role">Web Developer — Kwalitiv</h3>
-              <p>
-                Managing, maintaining and extending 200+ WordPress websites: updates, bug fixes,
-                custom work and site migrations. Working across the full front-end and back-end stack.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">WordPress</span>
-                <span class="cv-skills__tag">PHP</span>
-                <span class="cv-skills__tag">JavaScript</span>
-                <span class="cv-skills__tag">HTML / CSS</span>
-                <span class="cv-skills__tag">Shopify</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">February 2026 – June 2026</span>
-              <h3 class="cv-timeline__role">Graduation student — Equans</h3>
-              <p>
-                Built AIDA, an AI system for intelligent document processing: developed machine
-                learning models, engineered the data pipeline, and integrated the system into
-                real-world workflows to solve complex problems with messy data.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">Applied AI</span>
-                <span class="cv-skills__tag">NLP</span>
-                <span class="cv-skills__tag">Document intelligence</span>
-                <span class="cv-skills__tag">Data pipelines</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">February 2025 – August 2025</span>
-              <h3 class="cv-timeline__role">Data Analysis Intern — ABN AMRO Meespierson</h3>
-              <p>
-                Developed dashboards and performed client data analyses for wealth management clients within a multidisciplinary team.
-                Reported findings and recommendations to senior management to support data-driven decision-making in private banking.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">Power BI</span>
-                <span class="cv-skills__tag">SQL</span>
-                <span class="cv-skills__tag">Python</span>
-                <span class="cv-skills__tag">Data analysis</span>
-                <span class="cv-skills__tag">Stakeholder reporting</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">September 2023 – December 2024</span>
-              <h3 class="cv-timeline__role">Vestigingsassistent — PIDZ Best</h3>
-              <p>
-                Responsible for onboarding new independent healthcare professionals. Assessed qualifications,
-                education, and background information as part of a structured verification process.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">Onboarding systems</span>
-                <span class="cv-skills__tag">Review workflows</span>
-                <span class="cv-skills__tag">Compliance</span>
-                <span class="cv-skills__tag">Screening</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">September 2020 – Current</span>
-              <h3 class="cv-timeline__role">Lid van ICT Commissie — T.S.G.V. Under Par</h3>
-              <p>
-                Managed all ICT matters for the golf student association, including maintaining the WordPress website.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">WordPress</span>
-                <span class="cv-skills__tag">Website admin</span>
-                <span class="cv-skills__tag">Site maintenance</span>
-                <span class="cv-skills__tag">ICT support</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">March 2020 – May 2023</span>
-              <h3 class="cv-timeline__role">Junior programmeur — Flexpulse rijschoolsoftware</h3>
-              <p>
-                Programmed new features and functions for the SaaS system, working across front-end and back-end layers
-                to improve and optimise the platform.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">Python</span>
-                <span class="cv-skills__tag">PHP</span>
-                <span class="cv-skills__tag">SQL</span>
-                <span class="cv-skills__tag">SaaS development</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <h3 style="margin-top: var(--space-8); margin-bottom: var(--space-4);">Education</h3>
-        <div class="cv-timeline">
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">Sept 2026 – 2028 (expected)</span>
-              <h3 class="cv-timeline__role">MSc Data Science in Business and Entrepreneurship — JADS</h3>
-              <p>
-                Joint master's programme of Eindhoven University of Technology (TU/e) and
-                Tilburg University, delivered at the Jheronimus Academy of Data Science in
-                's-Hertogenbosch. Focus on data science applied to business, strategy and
-                entrepreneurship.
-              </p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">Data science</span>
-                <span class="cv-skills__tag">Business analytics</span>
-                <span class="cv-skills__tag">Entrepreneurship</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cv-timeline__item">
-            <div class="cv-timeline__dot"></div>
-            <div class="cv-timeline__body">
-              <span class="caption">Sept 2022 – Jun 2026 · Cum laude</span>
-              <h3 class="cv-timeline__role">BSc Data Science & AI — Breda University of Applied Sciences</h3>
-              <p>Academic focus on applied AI, data analysis, and building systems that connect models with real-world workflows. Graduated cum laude.</p>
-              <div class="cv-experience__meta">
-                <span class="cv-skills__tag">NLP</span>
-                <span class="cv-skills__tag">Applied machine learning</span>
-                <span class="cv-skills__tag">AIDA</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
+        <p>Loading…</p>
       </div>
     </div>
   </div>
