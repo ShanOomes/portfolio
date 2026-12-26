@@ -266,7 +266,7 @@
 }
 
 /* Objects from the projects on a spiral, fading out behind the text.
-   A still of the scene in hero-3d.js; one file per theme. */
+   A still of the scene in objects-3d.js; one file per theme. */
 .hero__drawing {
   position: absolute;
   inset: 0;
@@ -290,7 +290,7 @@
   background-image: url("assets/hero-dark.svg");
 }
 
-/* The same scene in 3D, drawn by hero-3d.js once the page has loaded.
+/* The same scene in 3D, drawn by objects-3d.js once the page has loaded.
    It fills the whole top of the page, so objects can fly off the screen. */
 .hero__canvas {
   display: none;
@@ -544,21 +544,49 @@
   margin-top: var(--space-6);
 }
 
-/* Objects from the top of the page that land on the project pictures (hero-3d.js) */
-.work { position: relative; overflow-x: clip; }
+/* Objects that fly in and stand on pictures and heading lines (objects-3d.js).
+   The layer covers <main>, lets every click through and cuts off what flies outside. */
+main { position: relative; }
 
-.work__object {
+.objects {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 300px;
-  height: 300px;
-  z-index: 1;
-  visibility: hidden;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.work__object[hidden] { display: none; }
+.objects canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* The part of an object that can be touched. Up and down keeps scrolling the page. */
+.objects__grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  border-radius: 40%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.objects__grip.is-ready { display: block; pointer-events: auto; }
+.objects__grip:active { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .objects { display: none; }
+}
+
+/* A line under the title of an article, for its objects to stand on */
+.post-header .container { padding-bottom: var(--space-8); border-bottom: var(--border); }
 
 /* Project card — block-level anchor */
 .project-card {
@@ -2170,6 +2198,7 @@
     --color-accent: #1400FF;
   }
 
+  .objects,
   .announcement-bar,
   .navbar,
   .navbar__mobile-menu,

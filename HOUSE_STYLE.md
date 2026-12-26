@@ -128,6 +128,12 @@ Sticky frosted glass, clear at the top of the home page. Logo left, links absolu
 
 ## Movement
 
-One moving 3D scene on the whole site: the objects flying past at the top of the home page (`hero-3d.js`). It makes one opening flight, then only moves when the visitor scrolls, moves the mouse, swipes or touches an object. One object hops once by itself near the end of that flight, to show that they can be touched. Further down, three of the objects land on the picture of the project they belong to, driven by the scroll position (`LANDINGS`). The objects can be tapped, dragged and thrown (`PLAY`); up and down on a phone always scrolls the page, and the text, the button and the project links keep their own clicks. It never runs for visitors with reduced motion turned on, and the still drawing always loads first.
+Small 3D objects from the projects move on every page, all drawn by `objects-3d.js`.
 
-`assets/hero-light.svg` and `hero-dark.svg` are stills of that scene. They have to be made again after every change to the scene, or the picture jumps when the page loads. The script records the first frame of `hero-3d.js`; it is kept with the project files (`hero-3d/stills.js`).
+- **Top of the home page:** objects fly past. One opening flight, then they only move when the visitor scrolls, moves the mouse, swipes or touches one.
+- **Everywhere else:** objects fly in when their shelf scrolls into view, land on a picture or on the line under a heading, and stay there. `SHELVES` says what stands where, one list per page. A new page needs a line there and the script tag.
+- **Play:** they can be tapped, thrown and dragged, bump into each other and hop back to their place. After the last scroll or touch they move a few times by themselves, then rest.
+- **Text comes first:** objects stand on empty lines, never on text or links. Long text gets at most one or two. Up and down on a phone always scrolls the page.
+- **Off** for visitors with reduced motion or data saving, and when printing. The home page then shows a still drawing.
+
+`assets/hero-light.svg` and `hero-dark.svg` are stills of that scene. They have to be made again after every change to the scene, or the picture jumps when the page loads. The script records the first frame of `objects-3d.js`; it is kept with the project files (`hero-3d/stills.js`).

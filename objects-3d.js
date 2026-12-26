@@ -1,5 +1,5 @@
 /* ============================================================
-   HERO-3D.JS — objects flying past at the top of the home page
+   OBJECTS-3D.JS — objects that fly and can be played with, on every page
    Vanilla JS on a 2D canvas, no dependencies.
 
    Small drawings of things from the projects (documents, a
@@ -16,9 +16,13 @@
    - the mouse shifts the viewpoint a little
    - objects can be tapped, dragged and thrown; they tumble, bounce
      off the sides, bump into each other and float back (PLAY)
-   Further down, three of the objects come back and land on the
-   picture of the project they belong to (LANDINGS).
-   Visitors with reduced motion or data saving keep the still.
+
+   On the rest of the site objects fly in while scrolling and land on
+   a picture or on the line under a heading (SHELVES). They can be
+   tapped, thrown and dragged too, and hop back to their place.
+
+   Visitors with reduced motion or data saving keep the still and
+   get no objects.
    After changing the scene, make new stills (see HOUSE_STYLE.md).
 ============================================================ */
 
@@ -29,7 +33,8 @@
   const holder = document.querySelector('.hero__drawing');
   const still = document.querySelector('.hero__still');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!hero || !holder || !still || calm.matches) return;
+  const page = document.querySelector('main');
+  if (!page || calm.matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
 
   const FULL = Math.PI * 2;
@@ -215,6 +220,17 @@
       mark(w, 0, [[0, 0.86, 1, 0.14], [0.07, 0.42, 0.4, 0.32], [0.55, 0.66, 0.36, 0.06], [0.55, 0.54, 0.36, 0.06], [0.55, 0.42, 0.22, 0.06], [0.07, 0.12, 0.4, 0.2], [0.55, 0.12, 0.36, 0.2]], 'soft');
       return [w];
     },
+    die: function (tone) {
+      const d = box(-38, -38, -38, 76, 76, 76, tone);
+      const pips = [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+        [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
+      [[0, 0], [1, 5], [3, 2], [5, 3], [4, 4]].forEach(function (side) {
+        mark(d, side[0], pips[side[1]].map(function (p) {
+          return circle(0.5 + p[0] * 0.26, 0.5 + p[1] * 0.26, 0.085, 10);
+        }), tone === 'red' ? 'pale' : 'red');
+      });
+      return [d];
+    },
     cube: function (tone) { return [box(-10, -10, -10, 20, 20, 20, tone)]; }
   };
 
@@ -268,7 +284,7 @@
   }
 
   function readTones() {
-    const css = getComputedStyle(holder);
+    const css = getComputedStyle(layer);
     const v = function (name) { return rgb(css.getPropertyValue(name).trim()); };
     const red = v('--color-accent-red'), pale = rgb('#FFD9D2');
     paper = v('--color-bg');
@@ -565,108 +581,391 @@
   }
 
   /* ----------------------------------------------------------
-     LANDINGS
-     An object flies in from beside the screen and settles on the
-     top edge of a project picture. The scroll position drives it.
-     Each has a small canvas of its own that lies in the page, so
-     once it has landed it scrolls along like any picture.
+     SHELVES
+     Objects that stand in the page. When their shelf scrolls into
+     view they fly in from beside the screen, land, bounce and stay. Each has a
+     small canvas of its own, so it scrolls along like any picture.
+     Standing still costs nothing: they are only drawn while they move.
   ---------------------------------------------------------- */
 
-  // project page, object, tone, height of its foot, then where it comes from (-1 left, 1 right) and how it stands
-  const LANDINGS = [
-    ['aida.html', 'bubble', 'red', -36, 1, 0.16, -0.42],
-    ['move.html', 'container', 'red', -33, -1, 0.3, 0.55],
-    ['dormer-risk.html', 'house', 'own', -46, 1, 0.3, -0.7]
-  ].map(function (l) {
-    const card = document.querySelector('.work .project-card[href="' + l[0] + '"] .project-card__img-wrap');
-    return card && { card: card, object: { parts: make[l[1]](l[2]), angle: 0, radius: 0, spin: 0 }, foot: l[3], side: l[4], tilt: l[5], turn: l[6], at: 0, drawn: -1, up: 0, vup: 0, landed: false };
-  }).filter(Boolean);
-  const work = document.querySelector('.work');
-  const LAND_BOX = 300;      // css pixels of the square canvas around a landing object
+  // What stands where. The key is a file name; "" is the home page.
+  // Per object: name, tone, size. The first one stands at the right end of the shelf.
+  const TITLE = '.street-section', NEXT = '.related h2';
+  const SHELVES = {
+    '': [
+      ['.project-card[href="aida.html"] .project-card__img-wrap', 'top', [['bubble', 'red', 0.85], ['documents', 'own', 0.62]]],
+      ['.project-card[href="move.html"] .project-card__img-wrap', 'top', [['container', 'red', 0.75], ['cube', 'dark', 1.6]]],
+      ['.project-card[href="dormer-risk.html"] .project-card__img-wrap', 'top', [['house', 'own', 0.83], ['cube', 'red', 1.6]]],
+      ['.work__more', 'top', [['plant', 'dark', 0.7], ['television', 'own', 0.62], ['house', 'own', 0.6]]],
+      ['.about h2', 'bottom', [['camera', 'dark', 0.78]]],
+      ['.skills h2', 'bottom', [['chart', 'own', 0.78], ['database', 'dark', 0.69]]],
+      ['.article-card[href="post-expansions.html"]', 'top', [['die', 'red', 0.62], ['die', 'own', 0.47]]],
+      ['.article-card[href="post-pdf.html"]', 'top', [['documents', 'own', 0.78]]],
+      ['.contact h2', 'bottom', [['bubble', 'red', 0.78], ['browser', 'own', 0.65]]]
+    ],
+    'aida.html': [
+      [TITLE, 'top', [['bubble', 'red', 1.15], ['documents', 'own', 0.95], ['documents', 'dark', 0.6]]],
+      ['h2:Key results', 'bottom', [['database', 'dark', 0.6]]]
+    ],
+    'move.html': [
+      [TITLE, 'top', [['container', 'red', 1.05], ['container', 'own', 0.8], ['cube', 'dark', 2]]],
+      ['h2:Key results', 'bottom', [['chart', 'own', 0.6]]]
+    ],
+    'dormer-risk.html': [
+      [TITLE, 'top', [['house', 'own', 1.15], ['house', 'dark', 0.85]]],
+      ['h2:What I built', 'bottom', [['browser', 'own', 0.6]]]
+    ],
+    'npec.html': [
+      [TITLE, 'top', [['plant', 'dark', 1.15], ['camera', 'red', 0.8], ['plant', 'own', 0.7]]],
+      ['h2:Key results', 'bottom', [['chart', 'own', 0.6]]]
+    ],
+    'banijay.html': [
+      [TITLE, 'top', [['television', 'own', 1.1], ['bubble', 'red', 0.8], ['chart', 'dark', 0.65]]],
+      ['h2:Key results', 'bottom', [['database', 'dark', 0.6]]]
+    ],
+    'hirondelle.html': [
+      [TITLE, 'top', [['house', 'own', 1.15], ['browser', 'dark', 0.85]]],
+      ['h2:Key decisions', 'bottom', [['camera', 'red', 0.6]]]
+    ],
+    'post-pdf.html': [['.post-header .container', 'bottom', [['documents', 'own', 0.8], ['documents', 'dark', 0.55]]]],
+    'post-expansions.html': [['.post-header .container', 'bottom', [['die', 'red', 0.72], ['die', 'own', 0.55], ['die', 'dark', 0.42]]]],
+    'cv.html': [
+      ['.cv-page h2', 'bottom', [['browser', 'own', 0.72], ['documents', 'dark', 0.6]]],
+      ['.cv-content__next', 'bottom', [['database', 'red', 0.55]]]
+    ],
+    '404.html': [['.post-header .container', 'bottom', [['house', 'own', 0.75], ['cube', 'red', 1.6]]]]
+  };
+  // The objects of the pages that "Read next" links to
+  const BELONGS = {
+    'aida.html': ['bubble', 'red'], 'move.html': ['container', 'red'], 'dormer-risk.html': ['house', 'own'], 'npec.html': ['plant', 'dark'],
+    'banijay.html': ['television', 'own'], 'hirondelle.html': ['house', 'own'], 'post-pdf.html': ['documents', 'own'], 'post-expansions.html': ['die', 'red']
+  };
+  // How each one stands: height of its foot, half its width, tilt, turn
+  const STANCE = {
+    bubble: [-50, 72, 0.12, -0.42], documents: [-34, 66, 0.4, -0.5], container: [-33, 96, 0.3, 0.55], house: [-46, 68, 0.3, -0.7],
+    plant: [-54, 66, 0.3, 0.3], television: [-52, 78, 0.16, -0.4], camera: [-28, 56, 0.24, -0.55], chart: [-48, 72, 0.26, -0.45],
+    database: [-46, 46, 0.3, 0], browser: [-48, 74, 0.1, -0.45], die: [-38, 54, 0.4, -0.6], cube: [-10, 14, 0.4, -0.6]
+  };
 
-  function landingSpots() {
-    LANDINGS.forEach(function (l) {
-      // offsets, not rectangles: the cards slide while they fade in
-      let x = 0, y = 0;
-      for (let el = l.card; el && el !== work; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
-      l.big = clamp(l.card.offsetWidth / 760, 0.42, 0.62);
-      l.x = x + l.card.offsetWidth - 92 * l.big - 14;
-      l.y = y;
-      l.canvas.width = l.canvas.height = LAND_BOX * pixel;
-      l.canvas.getContext('2d').lineJoin = 'round';
-      l.drawn = -1;
-    });
-  }
+  const layer = document.createElement('div');
+  const shelved = [];
+  const GRAVITY = 1700, THROW = 1250;     // css pixels per second
+  let shelfFrame = 0, shelfLast = 0, idleHops = 0, scrollWas = 0;
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
-  // Returns true while one of them is still on its way
-  function land(k, s) {
-    const base = work.getBoundingClientRect(), high = window.innerHeight, wide = window.innerWidth;
-    let busy = false;
-    LANDINGS.forEach(function (l) {
-      const spot = base.top + l.y;                       // of the picture's top edge on the screen
-      const aim = clamp((1.12 * high - spot) / (0.62 * high), 0, 1);
-      l.at += (aim - l.at) * k;
-      if (Math.abs(aim - l.at) < 0.001) l.at = aim; else busy = true;
-      // touches down with a few small bounces
-      if (!l.landed && l.at > 0.97) { l.landed = true; hop(l, 230, 0); }
-      if (l.at < 0.9) l.landed = false;
-      const hops = l.up > 0 || l.vup > 0, turns = !!l.object.move;
-      if (hops) {
-        l.vup -= 1500 * s;
-        l.up += l.vup * s;
-        if (l.up <= 0) { l.up = 0; l.vup = l.vup < -90 ? l.vup * -0.5 : 0; }
-      }
-      if (turns) float(l.object, s);
-      if (hops || turns) busy = true;
-      if (l.at === l.drawn && !hops && !turns) return;
-      l.drawn = l.at;
-      l.canvas.style.visibility = l.at > 0 ? 'visible' : 'hidden';
-      if (l.at <= 0) return;
+  function findShelf(name) {
+    if (name.indexOf('h2:') !== 0) return page.querySelector(name);
+    return Array.from(page.querySelectorAll('h2')).find(function (h) { return h.textContent.trim() === name.slice(3); });
+  }
 
-      const t = 1 - Math.pow(1 - l.at, 2.2), left = 1 - t;
-      const zoom = l.big * (1 + 0.75 * left);
-      const from = l.side > 0 ? wide - base.left - l.x + 130 : -(l.x + base.left) - 130;
-      const dx = from * left, dy = -(0.34 * high) * Math.sin(Math.PI * Math.min(1, left * 1.05)) * 0.55 + 0.1 * high * left;
-
-      const home = [ctx, scale, offX, offY, eyeX, eyeY];
-      ctx = l.canvas.getContext('2d');
-      ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
-      const z = 800;
-      scale = zoom * pixel * z / LENS;
-      offX = offY = LAND_BOX / 2 * pixel;
-      eyeX = eyeY = 0;
-      l.object.size = 1;
-      l.object.depth = z;
-      l.object.tilt = l.tilt + 0.5 * left;
-      l.object.turn = l.turn + l.side * 4.2 * left;
-      drawObject(l.object, z);
-      ctx = home[0]; scale = home[1]; offX = home[2]; offY = home[3]; eyeX = home[4]; eyeY = home[5];
-
-      // stands with its foot just over the edge
-      const rise = l.foot * l.big * Math.cos(l.tilt) - 9 * l.big;
-      l.canvas.style.transform = 'translate(' + (l.x - LAND_BOX / 2 + dx).toFixed(1) + 'px,' + (l.y - LAND_BOX / 2 + rise + dy - l.up).toFixed(1) + 'px)';
+  function startShelves() {
+    let file = location.pathname.split('/').pop();
+    if (page.querySelector('.hero')) file = '';
+    else if (file && file.indexOf('.') < 0) file += '.html';
+    const list = (SHELVES[file] || SHELVES['404.html']).slice();
+    const next = [];
+    page.querySelectorAll('.related a').forEach(function (a) {
+      const own = BELONGS[a.getAttribute('href')];
+      if (own) next.unshift([own[0], own[1], 0.6]);
     });
-    return busy;
+    if (next.length) list.push([NEXT, 'bottom', next]);
+
+    list.forEach(function (s) {
+      const shelf = findShelf(s[0]);
+      if (!shelf) return;
+      s[2].forEach(function (o, i) {
+        const stance = STANCE[o[0]], canvas = document.createElement('canvas'), grip = document.createElement('div');
+        grip.className = 'objects__grip';
+        layer.append(canvas, grip);
+        const p = {
+          shelf: shelf, edge: s[1], order: i, side: shelved.length % 2 ? -1 : 1, canvas: canvas, grip: grip,
+          object: { parts: make[o[0]](o[1]), angle: 0, radius: 0, spin: 0, size: 1, depth: 800, tilt: 0, turn: 0 },
+          full: o[2], foot: stance[0], half: stance[1], tilt: stance[2], turn: stance[3],
+          big: 0, homeX: 0, homeY: 0,       // size and place in the page
+          at: 0, landed: false, drawn: '',
+          x: 0, up: 0, vx: 0, vup: 0,       // away from its place, after it landed
+          homing: false, wait: 0, held: false
+        };
+        shelved.push(p);
+        listenTo(p);
+      });
+      // pointing at a project or article wakes up its own objects
+      const link = shelf.closest('a');
+      if (link) link.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') shelved.forEach(function (p) { if (p.shelf === shelf) jump(p, 260 + p.order * 60, p.side * 6.6); });
+      });
+    });
+    if (!shelved.length) return;
+    placeShelves();
+    new ResizeObserver(placeShelves).observe(page);
+    scrollWas = window.scrollY;
+    window.addEventListener('scroll', function () {
+      const moved = window.scrollY - scrollWas;
+      scrollWas = window.scrollY;
+      idleHops = 0;
+      // a good shove of the page makes them hop and lean
+      shelved.forEach(function (p) {
+        if (!p.landed || p.held || !visible(p)) return;
+        const m = moveOf(p.object);
+        m.vtilt = clamp(m.vtilt + moved * 0.012, -5, 5);
+        if (Math.abs(moved) > 45 && !p.up) p.vup = Math.min(300, Math.abs(moved) * 2.4 + p.order * 40);
+      });
+      wakeShelves();
+    }, { passive: true });
+    calm.addEventListener('change', wakeShelves);
+    wakeShelves();
+    setTimeout(fidget, 3500);
   }
 
-  function hop(l, speed, spin) {
-    l.vup = Math.min(620, Math.max(0, l.vup) + speed);
-    if (spin) moveOf(l.object).vturn += spin;
+  function placeShelves() {
+    const wide = page.clientWidth;
+    let taken = 0;           // width used by the ones to the right on the same shelf
+    shelved.forEach(function (p) {
+      // offsets, not rectangles: cards slide while they fade in
+      let x = 0, y = 0;
+      for (let el = p.shelf; el && el !== page; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+      let right = x + p.shelf.offsetWidth;
+      if (p.shelf.offsetWidth >= wide - 2) right = wide - Math.max(24, (wide - 1200) / 2);     // a full-width band
+      // big ones shrink most on a phone
+      const big = Math.min(p.full, 0.36 + p.full * 0.25 + Math.max(0, wide - 390) / 890 * p.full * 0.55);
+      if (big !== p.big) {
+        p.big = big;
+        p.box = Math.ceil(236 * big * (p.half < 20 ? 0.25 : 1));
+        p.canvas.width = p.canvas.height = Math.round(p.box * pixel);
+        p.canvas.style.width = p.canvas.style.height = p.box + 'px';
+        p.canvas.getContext('2d').lineJoin = 'round';
+        p.gripWide = Math.max(44, p.half * 1.7 * big);
+        p.gripHigh = Math.max(44, 84 * big);
+        p.grip.style.width = p.gripWide + 'px';
+        p.grip.style.height = p.gripHigh + 'px';
+      }
+      if (!p.order) taken = 12;
+      p.homeX = right - taken - p.half * big;
+      taken += 2 * p.half * big + 8;
+      p.homeY = y + (p.edge === 'bottom' ? p.shelf.offsetHeight : 0) + p.foot * big * Math.cos(p.tilt) - 5 * big;
+      p.drawn = '';
+    });
+    wakeShelves();
   }
 
-  // The landed object at this point of the screen
-  function landedAt(e) {
-    const base = work.getBoundingClientRect();
-    return LANDINGS.find(function (l) {
-      const middle = base.top + l.y + (l.foot - 9) * l.big - l.up;
-      return l.landed && Math.abs(e.clientX - base.left - l.x) < 86 * l.big && Math.abs(e.clientY - middle) < 62 * l.big;
+  function visible(p) {
+    const y = page.getBoundingClientRect().top + p.homeY;
+    return y > -60 && y < window.innerHeight + 60;
+  }
+
+  function jump(p, speed, spin) {
+    if (!p.landed || p.held) return;
+    p.vup = clamp(Math.max(0, p.vup) + speed, 0, THROW);
+    if (p.up <= 0) p.up = 0.01;
+    if (spin) {
+      const m = moveOf(p.object);
+      m.vturn = clamp(m.vturn + spin, -16, 16);
+    }
+    wakeShelves();
+  }
+
+  // Throws it so that it comes down in its place
+  function comeHome(p) {
+    p.homing = true;
+    if (p.up < 0) {
+      // it was let go below its shelf: over the edge in one jump
+      p.vup = Math.sqrt(2 * GRAVITY * (60 - p.up));
+      p.vx = -p.x * GRAVITY / (p.vup + Math.sqrt(2 * GRAVITY * 60));
+    } else {
+      const hop = clamp(-p.x, -150, 150);
+      p.vup = 300;
+      p.up = 0.01;
+      p.vx = hop * GRAVITY / 600;
+    }
+    moveOf(p.object).vturn += (p.x > 0 ? -1 : 1) * 6.6;
+  }
+
+  // One moment of falling, bouncing and hopping back. Returns false when it stands in its place.
+  function tumble(p, s, left, wide) {
+    if (p.held) return false;
+    if (!p.up && !p.vup && !p.vx) {
+      if (Math.abs(p.x) < 1) { p.x = 0; return false; }
+      p.wait -= s;
+      if (p.wait < 0) comeHome(p);
+      return true;
+    }
+    if (p.up < 0 && !p.homing) comeHome(p);
+    const before = p.up;
+    p.vup -= GRAVITY * s;
+    p.up += p.vup * s;
+    p.x += p.vx * s;
+    const on = left + p.homeX + p.x, half = p.half * p.big, m = moveOf(p.object);
+    if ((on < half && p.vx < 0) || (on > wide - half && p.vx > 0)) {
+      p.vx *= -0.7;
+      m.vturn *= -1;
+    }
+    if (p.vup < 0 && before >= 0 && p.up <= 0) {
+      p.up = 0;
+      m.vtilt += clamp(p.vup * 0.004, -2.5, 2.5);
+      if (p.homing) { p.vx = 0; p.vup = Math.abs(p.x) < 1.5 ? 110 : 0; p.homing = false; p.wait = 0.02; if (Math.abs(p.x) < 1.5) p.x = 0; }
+      else if (p.vup < -120) { p.vup *= -0.52; p.vx *= 0.72; }
+      else { p.vup = p.vx = 0; p.wait = 0.35; }
+    }
+    return true;
+  }
+
+  // Thrown objects push the ones standing next to them
+  function bump(p) {
+    if (p.homing || Math.abs(p.vx) + Math.abs(p.vup) < 260) return;
+    shelved.forEach(function (o) {
+      if (o === p || !o.landed || o.held || o.up || o.vx) return;
+      const dx = o.homeX + o.x - p.homeX - p.x, dy = o.homeY - p.homeY + p.up;
+      if (Math.abs(dx) > (o.half * o.big + p.half * p.big) * 0.8 || Math.abs(dy) > 70 * Math.max(o.big, p.big)) return;
+      o.vx = p.vx * 0.6 + (dx < 0 ? -60 : 60);
+      jump(o, 260 + Math.abs(p.vx) * 0.2, (dx < 0 ? -1 : 1) * 8);
+      p.vx *= 0.6;
+    });
+  }
+
+  function stepShelves(now) {
+    shelfFrame = 0;
+    const s = Math.min(0.04, (now - shelfLast) / 1000 || 0.016);
+    shelfLast = now;
+    const base = page.getBoundingClientRect(), high = window.innerHeight, wide = page.clientWidth;
+    const end = window.scrollY + high > document.documentElement.scrollHeight - 60;
+    let busy = false;
+    for (const p of shelved) {
+      const spot = base.top + p.homeY;
+      if (spot > high + 160 && !p.held) {
+        // back below the screen: ready to fly in again
+        p.at = p.x = p.up = p.vx = p.vup = 0;
+        p.landed = p.homing = false;
+      } else if (!p.at && spot < -60) {
+        p.at = 1;                          // passed by a jump down the page
+        p.landed = true;
+      } else if (p.at < 1 && (p.at || spot < high - 30 || end)) {
+        // always the whole flight, so nothing keeps hanging in front of the text
+        p.at = Math.min(1, p.at + s / (1.15 + p.order * 0.3));
+        if (p.at === 1) { p.landed = true; jump(p, 270, 0); }
+        busy = true;
+      }
+      if (p.landed && tumble(p, s, base.left, wide)) { busy = true; bump(p); }
+      if (p.object.move && !p.held && float(p.object, s)) busy = true;
+      show(p, base, high, wide);
+    }
+    if (busy) wakeShelves();
+  }
+
+  function show(p, base, high, wide) {
+    const flying = p.at < 1;
+    p.canvas.style.visibility = p.at > 0 ? 'visible' : 'hidden';
+    p.grip.classList.toggle('is-ready', p.landed);
+    if (p.at <= 0) return;
+    const left = flying ? Math.pow(1 - p.at, 1.7) : 0;
+    let dx = p.x, dy = -p.up;
+    if (flying) {
+      const from = p.side > 0 ? wide - p.homeX + p.box * 1.5 : -p.homeX - p.box * 1.5;
+      // in from the side, once around, down onto the shelf
+      const round = clamp((left - 0.06) / 0.5, 0, 1) * FULL, loop = Math.min(80, wide * 0.1);
+      dx = from * left + p.side * loop * Math.sin(round);
+      dy = -0.16 * high * Math.sin(Math.PI * Math.min(1, left * 1.4)) - loop * (1 - Math.cos(round));
+    }
+    const m = p.object.move;
+    p.object.tilt = p.tilt + 1.6 * left;
+    p.object.turn = p.turn + p.side * 7 * left;
+    const pose = (p.object.tilt + (m ? m.tilt : 0)).toFixed(3) + ' ' + (p.object.turn + (m ? m.turn : 0)).toFixed(3) + (m ? m.near.toFixed(0) : '');
+    if (pose !== p.drawn) {
+      p.drawn = pose;
+      const home = [ctx, scale, offX, offY, eyeX, eyeY];
+      ctx = p.canvas.getContext('2d');
+      ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+      scale = p.big * pixel * 800 / LENS;
+      offX = offY = p.canvas.width / 2;
+      eyeX = eyeY = 0;
+      drawObject(p.object, 800);
+      ctx = home[0]; scale = home[1]; offX = home[2]; offY = home[3]; eyeX = home[4]; eyeY = home[5];
+    }
+    const x = p.homeX + dx, y = p.homeY + dy;
+    p.canvas.style.transform = 'translate(' + (x - p.box / 2).toFixed(1) + 'px,' + (y - p.box / 2).toFixed(1) + 'px) scale(' + (1 + 1.5 * left).toFixed(3) + ')';
+    if (p.landed) p.grip.style.transform = 'translate(' + (x - p.gripWide / 2).toFixed(1) + 'px,' + (y - p.gripHigh / 2).toFixed(1) + 'px)';
+  }
+
+  function wakeShelves() {
+    if (!shelfFrame && !calm.matches) shelfFrame = requestAnimationFrame(stepShelves);
+  }
+
+  // Now and then one of them moves by itself, a few times after the last scroll or touch
+  function fidget() {
+    setTimeout(fidget, 2600 + Math.random() * 2600);
+    if (document.hidden || calm.matches || idleHops > 5) return;
+    const there = shelved.filter(function (p) { return p.landed && !p.held && !p.up && !p.x && visible(p); });
+    if (!there.length) return;
+    idleHops++;
+    const p = there[Math.floor(Math.random() * there.length)], way = Math.random() < 0.5 ? -1 : 1;
+    if (Math.random() < 0.5) jump(p, 300, way * 8.5);      // a jump, once around
+    else { moveOf(p.object).vturn = way * 3; jump(p, 130, 0); }   // a look aside
+  }
+
+  function listenTo(p) {
+    const grip = p.grip;
+    let from = null, was = null, firm = false, timer = 0;
+    grip.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.button) return;
+      from = was = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+      p.held = true;
+      p.homing = false;
+      p.vx = p.vup = 0;
+      const m = moveOf(p.object);
+      m.vturn = m.vtilt = 0;
+      idleHops = 0;
+      firm = e.pointerType === 'mouse';
+      // held for a moment, a finger can also take it up and down
+      if (!firm) timer = setTimeout(function () { firm = p.held; if (firm) { p.up += 8; wakeShelves(); } }, 160);
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('touchmove', function (e) { if (firm && e.cancelable) e.preventDefault(); }, { passive: false });
+    grip.addEventListener('contextmenu', function (e) { if (p.held) e.preventDefault(); });
+    grip.addEventListener('pointermove', function (e) {
+      if (!p.held || !was) return;
+      const dx = e.clientX - was.x, dy = e.clientY - was.y, s = Math.max(8, e.timeStamp - was.time) / 1000;
+      const m = moveOf(p.object), roll = 1 / (90 * p.big);
+      was = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+      p.x += dx;
+      p.up -= dy;
+      p.vx = clamp(p.vx * 0.4 + dx / s * 0.6, -THROW, THROW);
+      p.vup = clamp(p.vup * 0.4 - dy / s * 0.6, -THROW, THROW);
+      m.turn += dx * roll;
+      m.tilt += dy * roll;
+      m.vturn = clamp(p.vx * roll, -13, 13);
+      m.vtilt = clamp(-p.vup * roll, -13, 13);
+      wakeShelves();
+    });
+    const letGo = function (e) {
+      if (!p.held) return;
+      clearTimeout(timer);
+      p.held = firm = false;
+      const still = Math.hypot(was.x - from.x, was.y - from.y) < 8;
+      if (e.type === 'pointercancel') p.vx = p.vup = 0;                 // the page took over to scroll
+      else if (still) {
+        if (e.timeStamp - from.time < 400) poke(p, e);
+        else p.vup = 0;
+      } else if (e.timeStamp - was.time > 90) p.vx = p.vup = 0;         // held still, then let go
+      if (!p.up && !p.vup && p.x) p.wait = 0.2;
+      wakeShelves();
+    };
+    grip.addEventListener('pointerup', letGo);
+    grip.addEventListener('pointercancel', letGo);
+  }
+
+  // A tap: a high jump away from the finger, and the others nearby hop along
+  function poke(p, e) {
+    const x = page.getBoundingClientRect().left + p.homeX + p.x, away = clamp((x - e.clientX) / (p.half * p.big), -1, 1) || 0.2;
+    p.vx = away * 130;
+    jump(p, 620, (away < 0 ? -1 : 1) * 12);
+    moveOf(p.object).vnear += 200;
+    shelved.forEach(function (o) {
+      const far = Math.hypot(o.homeX - p.homeX, o.homeY - p.homeY);
+      if (o !== p && far < 520) setTimeout(function () { jump(o, 230, away < 0 ? -6.6 : 6.6); }, 60 + far * 0.7);
     });
   }
 
   function resize() {
-    pixel = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(holder.clientWidth * pixel);
     canvas.height = Math.round(holder.clientHeight * pixel);
     ctx.lineJoin = 'round';
@@ -676,7 +975,6 @@
     offX = (still.offsetLeft + still.offsetWidth / 2) * pixel + (CENTRE_X - FRAME_W / 2) * scale;
     offY = (still.offsetTop + still.offsetHeight / 2) * pixel + (CENTRE_Y - FRAME_H / 2) * scale;
     cutVeil();
-    if (work) landingSpots();
   }
 
   /* ----------------------------------------------------------
@@ -684,7 +982,7 @@
   ---------------------------------------------------------- */
 
   let mouseX = 0, mouseY = 0, swipe = 0, swipeSpeed = 0;
-  let openingTime = -300, last = 0, frame = 0, onScreen = false, nearWork = false, touched = false;
+  let openingTime = -300, last = 0, frame = 0, onScreen = false, touched = false;
 
   function step(now) {
     frame = 0;
@@ -714,25 +1012,34 @@
     eyeY += (mouseY * SHIFT - eyeY) * k * 0.5;
     const playing = play(dt / 1000);
     if (onScreen) render();
-    const landing = work && land(k, dt / 1000);
-    if (!onScreen) { if (landing) wake(); return; }
+    if (!onScreen) return;
     const rest = openingTime === OPENING_TIME && !swipeSpeed && Math.abs(aim - travel) < 0.3 &&
       Math.abs(mouseX * SHIFT - eyeX) + Math.abs(mouseY * SHIFT - eyeY) < 0.2;
-    if (!rest || landing || playing) wake();
+    if (!rest || playing) wake();
   }
 
   function wake() {
-    if (!frame && (onScreen || nearWork) && !calm.matches) frame = requestAnimationFrame(step);
+    if (!frame && onScreen && !calm.matches) frame = requestAnimationFrame(step);
   }
 
   function start() {
-    if (work) LANDINGS.forEach(function (l) {
-      l.canvas = document.createElement('canvas');
-      l.canvas.className = 'work__object';
-      l.canvas.setAttribute('aria-hidden', 'true');
-      work.appendChild(l.canvas);
-    });
+    pixel = Math.min(window.devicePixelRatio || 1, 2);
+    layer.className = 'objects street-view';
+    layer.setAttribute('aria-hidden', 'true');
+    page.appendChild(layer);
     readTones();
+    startShelves();
+    if (hero && holder && still) startHero();
+
+    new MutationObserver(function () {
+      readTones();
+      if (canvas.isConnected) render();
+      shelved.forEach(function (p) { p.drawn = ''; });
+      wakeShelves();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  function startHero() {
     resize();
     render();
     canvas.className = 'hero__canvas';
@@ -744,15 +1051,7 @@
       last = 0;
       wake();
     }).observe(hero);
-    if (work) new IntersectionObserver(function (entries) {
-      nearWork = entries[entries.length - 1].isIntersecting;
-      wake();
-    }, { rootMargin: '40% 0px' }).observe(work);
-
     new ResizeObserver(function () { resize(); render(); }).observe(holder);
-
-    new MutationObserver(function () { readTones(); render(); LANDINGS.forEach(function (l) { l.drawn = -1; }); wake(); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     window.addEventListener('scroll', wake, { passive: true });
 
@@ -818,27 +1117,8 @@
     hero.addEventListener('pointerup', release);
     hero.addEventListener('pointercancel', release);
 
-    if (work) {
-      // a tap on a landed object makes it jump; anywhere else on the project still opens it
-      work.addEventListener('click', function (e) {
-        const l = e.detail && landedAt(e);
-        if (!l) return;
-        e.preventDefault();
-        hop(l, 460, l.side * -10.5);
-        wake();
-      });
-      let over = null;
-      work.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        const l = landedAt(e) || null;
-        if (l && l !== over && !l.up) { hop(l, 190, 0); wake(); }
-        over = l;
-      });
-    }
-
     calm.addEventListener('change', function () {
       holder.classList.toggle('is-3d', !calm.matches);
-      LANDINGS.forEach(function (l) { l.canvas.hidden = calm.matches; });
       wake();
     });
   }
